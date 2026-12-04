@@ -1,5 +1,5 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
-import { dedupeBy, type runLengthEncode, type unique } from "./";
+import type { dedupeBy, runLengthEncode, unique } from "./";
 
 /**
  * Produces a generator that yields the elements of the {@link iterable},
@@ -25,7 +25,17 @@ import { dedupeBy, type runLengthEncode, type unique } from "./";
  * ```
  */
 export function* dedupe<T>(iterable: Iterable<T>): Generator<T> {
-	yield* dedupeBy(iterable, (element) => element);
+	let isFirst = true;
+	let previous: T | undefined;
+
+	for (const element of iterable) {
+		if (isFirst || !Object.is(element, previous)) {
+			yield element;
+		}
+
+		isFirst = false;
+		previous = element;
+	}
 }
 
 if (import.meta.vitest) {
@@ -41,6 +51,10 @@ if (import.meta.vitest) {
 		const iter = dedupe([Number.NaN, Number.NaN, 0, -0, -0]);
 
 		expect(iter.toArray()).toEqual([Number.NaN, 0, -0]);
+	});
+
+	it("dedupe with undefined first element", () => {
+		expect(dedupe([undefined, undefined, 1]).toArray()).toEqual([undefined, 1]);
 	});
 
 	it("dedupe with empty", () => {
