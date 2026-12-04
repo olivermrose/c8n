@@ -1,4 +1,5 @@
-import { windows } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { windows, type slices } from "./";
 
 /**
  * Produces a generator that yields exact non-overlapping tuples with

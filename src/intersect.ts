@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { union, difference, symmetricDifference } from "./";
+
 /**
  * Produces a generator that yields the distinct elements from {@link source}
  * that are present in each of the {@link others}.

@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { dropWhile, dropLast, dropLastWhile } from "./";
+
 /**
  * Produces a generator that yields the elements from the {@link iterable}
  * except the first {@link count} elements.

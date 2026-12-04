@@ -1,4 +1,4 @@
-import { uniqueBy } from "./uniqueBy";
+import { uniqueBy } from "./";
 
 /**
  * Produces a generator that yields the unique elements of the {@link iterable}.

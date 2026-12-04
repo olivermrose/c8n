@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { getOrSetWith } from "./";
+
 /**
  * Returns the value associated with the {@link key} if it exists in the
  * {@link map}; otherwise, inserts the {@link key} with {@link defaultValue}.

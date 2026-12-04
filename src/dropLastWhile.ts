@@ -1,4 +1,5 @@
-import { take } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { take, type dropLast, type drop, type dropWhile } from "./";
 
 /**
  * Produces a generator that yields the elements from the {@link iterable}

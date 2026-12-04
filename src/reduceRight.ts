@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { reduce } from "./";
+
 /**
  * Returns a single value by calling {@link operation} on every element in the
  * {@link iterable}, from right to left. The initial accumulator value is the

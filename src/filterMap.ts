@@ -1,4 +1,5 @@
-import { filter, map } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { filter, map, type findMap } from "./";
 
 /**
  * Produces a generator that yields the truthy values returned by calling
@@ -7,6 +8,7 @@ import { filter, map } from "./";
  *
  * @see {@link filter}
  * @see {@link map}
+ * @see {@link findMap}
  *
  * @example
  * ```ts

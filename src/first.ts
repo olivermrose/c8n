@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { last } from "./";
+
 /**
  * Returns the first element in the {@link iterable} or `undefined` if it is
  * empty.

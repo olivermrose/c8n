@@ -1,9 +1,13 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { sliceBefore, sliceAfter, chunkWhile } from "./";
+
 /**
  * Produces a generator that yields slices from the {@link iterable} where each
  * slice starts after the adjacent elements satisfy the {@link predicate}.
  *
  * @see {@link sliceBefore}
  * @see {@link sliceAfter}
+ * @see {@link chunkWhile}
  *
  * @example
  * ```ts

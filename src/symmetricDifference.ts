@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { intersect, union, difference } from "./";
+
 /**
  * Produces a generator that yields the distinct elements present in an odd
  * number of the inputs, computed by folding the symmetric difference across

@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { filter } from "./";
+
 /**
  * Produces a generator that yields the elements that do not satisfy the
  * {@link predicate}. This is the inverse of {@link filter}.

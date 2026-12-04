@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { dedupe } from "./";
+
 export type RunLengthEncode<T> = Generator<[element: T, count: number]>;
 
 /**
@@ -7,7 +10,7 @@ export type RunLengthEncode<T> = Generator<[element: T, count: number]>;
  * Elements are compared using {@link Object.is}, so consecutive `NaN`s are
  * treated as a single run and `-0` is distinct from `+0`.
  *
- * @see {@link dedup}
+ * @see {@link dedupe}
  *
  * @example
  * ```ts

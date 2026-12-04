@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { find } from "./";
+
 /**
  * Returns the last element in the {@link iterable} that satisfies the
  * {@link predicate} or `undefined` if no such element exists.

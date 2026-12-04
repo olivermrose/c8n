@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { none, some } from "./";
+
 /**
  * Returns a boolean indicating if every element in the {@link iterable}
  * satisfies the {@link predicate}. An empty {@link iterable} returns `true`.

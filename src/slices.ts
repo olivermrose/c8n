@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { chunks, windows } from "./";
+
 /**
  * Produces a generator that yields non-overlapping tuples with {@link size}
  * elements over the {@link iterable}.

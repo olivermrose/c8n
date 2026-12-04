@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { intersect, union, symmetricDifference } from "./";
+
 /**
  * Produces a generator that yields the distinct elements from {@link source}
  * that are not present in any of the {@link others}, in the order they are

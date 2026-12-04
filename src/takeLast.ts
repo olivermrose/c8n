@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { take, takeWhile, takeLastWhile } from "./";
+
 /**
  * Produces a generator that yields the last elements {@link count} elements
  * from the {@link iterable}.

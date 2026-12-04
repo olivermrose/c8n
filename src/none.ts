@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { every, some } from "./";
+
 /**
  * Returns a boolean indicating if no elements satisfy the {@link predicate}.
  * An empty {@link iterable} returns `true`. This is the inverse of

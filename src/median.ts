@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { average } from "./";
+
 /**
  * Returns the median value of the elements in the {@link iterable}. If the
  * {@link iterable} has an even number of elements, the median is the average of

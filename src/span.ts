@@ -1,4 +1,5 @@
-import { dropWhile, takeWhile } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { dropWhile, takeWhile, type splitAt, type partition } from "./";
 
 export type Span<T> = [takeWhile: Generator<T>, dropWhile: Generator<T>];
 

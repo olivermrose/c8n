@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { sliceAfter, sliceWhen } from "./";
+
 /**
  * Produces a generator that yields slices from the {@link iterable} where each
  * slice starts after an element satisfies the {@link predicate}.

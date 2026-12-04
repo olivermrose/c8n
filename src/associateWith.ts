@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { associate, associateBy } from "./";
+
 /**
  * Returns a {@link Map} containing the values returned by the
  * {@link valueSelector}, keyed by the elements in the {@link iterable}.

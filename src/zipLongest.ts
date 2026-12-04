@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
 import type { zip, zipStrict } from "./";
 import type { Rest } from "./_internal";
 

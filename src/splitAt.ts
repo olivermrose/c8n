@@ -1,4 +1,5 @@
-import { drop, take } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { drop, take, type span } from "./";
 
 export type SplitAt<T> = [take: Generator<T>, drop: Generator<T>];
 

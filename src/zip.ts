@@ -1,4 +1,5 @@
-import type { zipLongest, zipStrict } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { unzip, zipLongest, zipStrict } from "./";
 import type { Rest } from "./_internal";
 
 /**
@@ -10,6 +11,7 @@ import type { Rest } from "./_internal";
  *
  * @see {@link zipLongest}
  * @see {@link zipStrict}
+ * @see {@link unzip}
  *
  * @example
  * ```ts

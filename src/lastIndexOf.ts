@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { indexOf } from "./";
+
 /**
  * Returns the last index of the {@link element} in the {@link iterable} or
  * `-1` if no such element exists.

@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { keepWhile } from ".";
+
 /**
  * Deletes every element in the {@link set} that satisfy the {@link predicate}.
  * This is the inverse of {@link keepWhile}.

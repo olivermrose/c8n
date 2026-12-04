@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { crossJoin, permutations } from "./";
+
 /**
  * Produces a generator that yields tuples with {@link size} elements that are
  * subsequences of the {@link iterable} where order does not matter.

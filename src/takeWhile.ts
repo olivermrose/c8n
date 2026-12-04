@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { take, takeLast, takeLastWhile } from "./";
+
 /**
  * Produces a generator that yields the first elements from the {@link iterable}
  * that satisfy the {@link predicate}.

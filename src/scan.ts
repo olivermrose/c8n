@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { reduce } from "./";
+
 /**
  * Produces a generator that yields each intermediate accumulator value
  * produced by calling {@link operation} on every element in the

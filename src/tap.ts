@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { forEach } from "./";
+
 /**
  * Produces a generator that yields the elements of the {@link iterable}
  * unchanged, calling {@link callback} on each one as it passes through.

@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { intersect, difference, symmetricDifference } from "./";
+
 /**
  * Produces a generator that yields the distinct elements present in any of the
  * {@link iterables}, in the order they are first encountered.

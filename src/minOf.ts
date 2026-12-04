@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { min, minBy } from "./";
+
 /**
  * Returns the smallest value returned by calling {@link selector} on every
  * element in the {@link iterable}. If the {@link iterable} is empty, returns

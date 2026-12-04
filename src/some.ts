@@ -1,4 +1,5 @@
-import { none } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import { none, type every } from "./";
 
 /**
  * Returns a boolean indicating if any element in the {@link iterable}

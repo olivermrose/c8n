@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { reject } from "./";
+
 /**
  * Produces a generator that yields the elements that satisfy the
  * {@link predicate}. This is the inverse of {@link reject}.

@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { countBy } from "./";
+
 /**
  * Returns the most frequently occurring element in the {@link iterable}. If
  * multiple elements share the highest frequency, the one that reaches it first
