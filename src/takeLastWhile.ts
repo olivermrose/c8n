@@ -2,8 +2,8 @@
 import { drop, type takeLast, type take, type takeWhile } from "./";
 
 /**
- * Produces an iterator that yields the elements from the {@link iterable}
- * except those that satisfy the {@link predicate} from the start.
+ * Produces an iterator that yields the trailing elements of the
+ * {@link iterable} that satisfy the {@link predicate}.
  *
  * @see {@link takeLast}
  * @see {@link take}
@@ -14,7 +14,7 @@ import { drop, type takeLast, type take, type takeWhile } from "./";
  * import { takeLastWhile } from "c8n";
  *
  * const numbers = [1, 2, 3, 4, 5];
- * const iter = takeLastWhile(array, (x) => x > 3);
+ * const iter = takeLastWhile(numbers, (x) => x > 3);
  *
  * console.log(iter.toArray());
  * // => [4, 5]
@@ -32,6 +32,8 @@ export function* takeLastWhile<T>(
 			return;
 		}
 	}
+
+	yield* array;
 }
 
 if (import.meta.vitest) {
@@ -46,5 +48,9 @@ if (import.meta.vitest) {
 		expect(iter.next().done).toBe(true);
 
 		expect(takeLastWhile([], () => true).toArray()).toEqual([]);
+	});
+
+	it("takeLastWhile yields everything when every element matches", () => {
+		expect(takeLastWhile([4, 5], (x) => x > 3).toArray()).toEqual([4, 5]);
 	});
 }
