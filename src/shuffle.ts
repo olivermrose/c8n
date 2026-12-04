@@ -18,7 +18,7 @@
 export function shuffle<T>(iterable: Iterable<T>): T[] {
 	const array = Array.from(iterable);
 
-	for (let i = array.length - 1; i--; ) {
+	for (let i = array.length - 1; i > 0; i--) {
 		const j = (Math.random() * (i + 1)) | 0;
 		[array[i], array[j]] = [array[j], array[i]];
 	}
