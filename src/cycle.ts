@@ -1,4 +1,4 @@
-import { done } from "./_adapter";
+import { done } from "./internal/util";
 
 export class CycleIterator<T> extends Iterator<T, undefined> {
 	readonly #iterable: Iterable<T>;

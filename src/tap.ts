@@ -1,6 +1,7 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { forEach } from "./";
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class TapIterator<T> extends Adapter<T, T> {
 	readonly #callback: (element: T) => void;

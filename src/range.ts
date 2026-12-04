@@ -1,5 +1,5 @@
 import { stepBy } from "./";
-import { done } from "./_adapter";
+import { done } from "./internal/util";
 
 export class RangeIterator<T extends bigint | number> extends Iterator<T, undefined> {
 	readonly #descending: boolean;

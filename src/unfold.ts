@@ -1,6 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { type reduce, take } from "./";
-import { done } from "./_adapter";
+import { done } from "./internal/util";
 
 export class UnfoldIterator<T, S> extends Iterator<T, undefined> {
 	readonly #producer: (state: S) => readonly [value: T, nextState: S] | null | undefined;

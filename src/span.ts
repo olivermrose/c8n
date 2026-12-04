@@ -1,6 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { dropWhile, takeWhile, type splitAt, type partition } from "./";
-import { split } from "./_split";
+import { split } from "./internal/split";
 
 export type Span<T> = [
 	takeWhile: IteratorObject<T, undefined>,

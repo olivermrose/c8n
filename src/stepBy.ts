@@ -1,4 +1,5 @@
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class StepByIterator<T> extends Adapter<T, T> {
 	readonly #step: number;

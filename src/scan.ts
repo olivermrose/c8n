@@ -1,6 +1,7 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { reduce } from "./";
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class ScanIterator<T> extends Adapter<T, T> {
 	readonly #operation: (accumulator: T, value: T) => T;

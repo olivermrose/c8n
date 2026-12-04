@@ -1,5 +1,4 @@
-import type { Rest } from "./_internal";
-import { done } from "./_adapter";
+import { done, type Rest } from "./internal/util";
 
 export class ConcatIterator<T> extends Iterator<T, undefined> {
 	readonly #iterables: Iterable<T>[];

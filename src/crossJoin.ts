@@ -1,6 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { combinations, permutations } from "./";
-import type { Rest } from "./_internal";
+import type { Rest } from "./internal/util";
 
 /**
  * Produces an iterator that yields the Cartesian product of the

@@ -1,4 +1,5 @@
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class CompactIterator<T> extends Adapter<T, NonNullable<T>> {
 	public override next(): IteratorResult<NonNullable<T>, undefined> {

@@ -1,6 +1,7 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { uniqueBy } from "./";
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class UniqueIterator<T> extends Adapter<T, T> {
 	readonly #seen = new Set<T>();

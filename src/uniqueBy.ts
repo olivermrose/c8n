@@ -1,7 +1,8 @@
 // The equality rules follow the proposal for Iterator.prototype.uniqueBy:
 // https://github.com/tc39/proposal-iterator-unique
 
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class UniqueByIterator<T> extends Adapter<T, T> {
 	readonly #selector: (element: T) => unknown;

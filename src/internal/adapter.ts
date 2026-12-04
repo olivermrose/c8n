@@ -1,9 +1,4 @@
-/**
- * Returns the result that a finished iterator returns from `next`.
- */
-export function done(): IteratorReturnResult<undefined> {
-	return { done: true, value: undefined };
-}
+import { done } from "./util";
 
 /**
  * The base class of the iterators that the lazy functions return. Subclasses

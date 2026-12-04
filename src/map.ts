@@ -1,4 +1,5 @@
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class MapIterator<T, U> extends Adapter<T, U> {
 	readonly #transform: (element: T) => U;

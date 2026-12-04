@@ -1,6 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { drop, take, type span } from "./";
-import { split } from "./_split";
+import { split } from "./internal/split";
 
 export type SplitAt<T> = [take: IteratorObject<T, undefined>, drop: IteratorObject<T, undefined>];
 

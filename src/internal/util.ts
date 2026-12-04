@@ -33,3 +33,10 @@ export function closeIterators(
 		}
 	}
 }
+
+/**
+ * Returns the result that a finished iterator returns from `next`.
+ */
+export function done(): IteratorReturnResult<undefined> {
+	return { done: true, value: undefined };
+}

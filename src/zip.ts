@@ -1,7 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { unzip, zipLongest, zipStrict } from "./";
-import { closeIterators, type Rest } from "./_internal";
-import { done } from "./_adapter";
+import { closeIterators, done, type Rest } from "./internal/util";
 
 export class ZipIterator<T extends unknown[]> extends Iterator<T, undefined> {
 	#iterables: Iterable<unknown>[] | undefined;

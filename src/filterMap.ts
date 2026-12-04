@@ -1,6 +1,7 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { filter, map, type findMap } from "./";
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class FilterMapIterator<T, U> extends Adapter<T, U> {
 	readonly #transform: (element: T) => U | null | undefined;

@@ -1,4 +1,5 @@
-import { Adapter, done } from "./_adapter";
+import { Adapter } from "./internal/adapter";
+import { done } from "./internal/util";
 
 export class WithIndexIterator<T> extends Adapter<T, [element: T, index: number]> {
 	#count = 0;
