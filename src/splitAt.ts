@@ -1,11 +1,11 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { drop, take, type span } from "./";
 
-export type SplitAt<T> = [take: Generator<T>, drop: Generator<T>];
+export type SplitAt<T> = [take: IteratorObject<T, undefined>, drop: IteratorObject<T, undefined>];
 
 /**
- * Returns a pair of generators splitting the {@link iterable} at the given
- * {@link index}. The first generator yields the elements before {@link index}
+ * Returns a pair of iterators splitting the {@link iterable} at the given
+ * {@link index}. The first iterator yields the elements before {@link index}
  * and the second yields the rest.
  *
  * This is equivalent to calling {@link take} and {@link drop} with the same

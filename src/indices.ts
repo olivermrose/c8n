@@ -1,5 +1,19 @@
+import { Adapter, done } from "./_adapter";
+
+export class IndicesIterator extends Adapter<unknown, number> {
+	#count = 0;
+
+	public override next(): IteratorResult<number, undefined> {
+		if (!this.advance()) {
+			return done();
+		}
+
+		return { done: false, value: this.#count++ };
+	}
+}
+
 /**
- * Produces a generator that yields the indices of the {@link iterable}.
+ * Produces an iterator that yields the indices of the {@link iterable}.
  *
  * @example
  * ```ts
@@ -11,9 +25,8 @@
  * // => [0, 1, 2, 3, 4]
  * ```
  */
-export function* indices(iterable: Iterable<unknown>): Generator<number> {
-	let index = 0;
-	for (const _ of iterable) yield index++;
+export function indices(iterable: Iterable<unknown>): IndicesIterator {
+	return new IndicesIterator(iterable);
 }
 
 if (import.meta.vitest) {

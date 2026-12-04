@@ -1,7 +1,19 @@
-export type WithIndex<T> = Generator<[element: T, index: number]>;
+import { Adapter, done } from "./_adapter";
+
+export class WithIndexIterator<T> extends Adapter<T, [element: T, index: number]> {
+	#count = 0;
+
+	public override next(): IteratorResult<[element: T, index: number], undefined> {
+		if (!this.advance()) {
+			return done();
+		}
+
+		return { done: false, value: [this.current, this.#count++] };
+	}
+}
 
 /**
- * Produces a generator that yields a pair of the element and its index in the
+ * Produces an iterator that yields a pair of the element and its index in the
  * {@link iterable}.
  *
  * @example
@@ -19,12 +31,8 @@ export type WithIndex<T> = Generator<[element: T, index: number]>;
  * // => ["c", 2]
  * ```
  */
-export function* withIndex<T>(iterable: Iterable<T>): WithIndex<T> {
-	let index = 0;
-
-	for (const element of iterable) {
-		yield [element, index++];
-	}
+export function withIndex<T>(iterable: Iterable<T>): WithIndexIterator<T> {
+	return new WithIndexIterator(iterable);
 }
 
 if (import.meta.vitest) {

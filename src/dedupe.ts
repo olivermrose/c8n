@@ -1,8 +1,30 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { dedupeBy, runLengthEncode, unique } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class DedupeIterator<T> extends Adapter<T, T> {
+	#isFirst = true;
+	#previous: T | undefined;
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+			const isDuplicate = !this.#isFirst && Object.is(element, this.#previous);
+
+			this.#isFirst = false;
+			this.#previous = element;
+
+			if (!isDuplicate) {
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the elements of the {@link iterable},
+ * Produces an iterator that yields the elements of the {@link iterable},
  * skipping any element that is equal to the element before it.
  *
  * Elements are compared using {@link Object.is}, so consecutive `NaN`s are
@@ -24,18 +46,8 @@ import type { dedupeBy, runLengthEncode, unique } from "./";
  * // => [1, 2, 3, 1]
  * ```
  */
-export function* dedupe<T>(iterable: Iterable<T>): Generator<T> {
-	let isFirst = true;
-	let previous: T | undefined;
-
-	for (const element of iterable) {
-		if (isFirst || !Object.is(element, previous)) {
-			yield element;
-		}
-
-		isFirst = false;
-		previous = element;
-	}
+export function dedupe<T>(iterable: Iterable<T>): DedupeIterator<T> {
+	return new DedupeIterator(iterable);
 }
 
 if (import.meta.vitest) {

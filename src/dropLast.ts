@@ -2,7 +2,7 @@
 import { take, type dropLastWhile, type drop, type dropWhile } from "./";
 
 /**
- * Produces a generator that yields the elements from the {@link iterable}
+ * Produces an iterator that yields the elements from the {@link iterable}
  * except the last {@link count} elements.
  *
  * @throws {RangeError} Thrown if {@link count} is `NaN` or negative.
@@ -22,7 +22,7 @@ import { take, type dropLastWhile, type drop, type dropWhile } from "./";
  * // => [1, 2, 3]
  * ```
  */
-export function* dropLast<T>(iterable: Iterable<T>, count: number): Generator<T> {
+export function* dropLast<T>(iterable: Iterable<T>, count: number): IteratorObject<T, undefined> {
 	if (count < 0) {
 		throw new RangeError("'count' must be positive");
 	}

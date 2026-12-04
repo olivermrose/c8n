@@ -2,7 +2,7 @@
 import type { combinations, crossJoin } from "./";
 
 /**
- * Produces a generator that yields tuples with {@link size} elements that are
+ * Produces an iterator that yields tuples with {@link size} elements that are
  * subsequences of the {@link iterable} where order matters.
  *
  * @see {@link combinations}
@@ -32,7 +32,10 @@ import type { combinations, crossJoin } from "./";
  * // => ["D", "C"]
  * ```
  */
-export function* permutations<T>(iterable: Iterable<T>, size?: number): Generator<T[]> {
+export function* permutations<T>(
+	iterable: Iterable<T>,
+	size?: number,
+): IteratorObject<T[], undefined> {
 	const array = Array.from(iterable);
 
 	const n = array.length;

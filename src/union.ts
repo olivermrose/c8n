@@ -2,7 +2,7 @@
 import type { intersect, difference, symmetricDifference } from "./";
 
 /**
- * Produces a generator that yields the distinct elements present in any of the
+ * Produces an iterator that yields the distinct elements present in any of the
  * {@link iterables}, in the order they are first encountered.
  *
  * @see {@link intersect}
@@ -19,7 +19,7 @@ import type { intersect, difference, symmetricDifference } from "./";
  * // => [1, 2, 3, 4, 5]
  * ```
  */
-export function* union<T>(...iterables: Iterable<T>[]): Generator<T> {
+export function* union<T>(...iterables: Iterable<T>[]): IteratorObject<T, undefined> {
 	const seen = new Set<T>();
 
 	for (const iter of iterables) {

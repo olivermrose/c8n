@@ -1,8 +1,34 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { takeWhile, takeLast, takeLastWhile } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class TakeIterator<T> extends Adapter<T, T> {
+	#remaining: number;
+
+	public constructor(iterable: Iterable<T>, count: number) {
+		super(iterable);
+
+		this.#remaining = count;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		// Checking the limit before reading avoids pulling one element too
+		// many from the source, and closes the source once the limit is met.
+		if (this.#remaining <= 0) {
+			return this.return();
+		}
+
+		if (!this.advance()) {
+			return done();
+		}
+
+		this.#remaining--;
+		return { done: false, value: this.current };
+	}
+}
 
 /**
- * Produces a generator that yields the first {@link count} elements from the
+ * Produces an iterator that yields the first {@link count} elements from the
  * {@link iterable}.
  *
  * @throws {RangeError} Thrown if {@link count} is `NaN` or negative.
@@ -25,28 +51,12 @@ import type { takeWhile, takeLast, takeLastWhile } from "./";
  * // => [0, 1, 2, 3, 4]
  * ```
  */
-export function* take<T>(iterable: Iterable<T>, count: number): Generator<T> {
+export function take<T>(iterable: Iterable<T>, count: number): TakeIterator<T> {
 	if (Number.isNaN(count) || count < 0) {
 		throw new RangeError("'count' must be positive");
 	}
 
-	const limit = Math.trunc(count);
-
-	if (limit === 0) {
-		return;
-	}
-
-	let taken = 0;
-
-	for (const element of iterable) {
-		yield element;
-
-		// Returning right after the last element, instead of at the start of the
-		// next iteration, avoids pulling one element too many from the source.
-		if (++taken >= limit) {
-			return;
-		}
-	}
+	return new TakeIterator(iterable, Math.trunc(count));
 }
 
 if (import.meta.vitest) {

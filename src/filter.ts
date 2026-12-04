@@ -1,8 +1,38 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { reject } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class FilterIterator<T> extends Adapter<T, T> {
+	readonly #predicate: (element: T) => boolean;
+
+	public constructor(iterable: Iterable<T>, predicate: (element: T) => boolean) {
+		super(iterable);
+
+		this.#predicate = predicate;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+			let matches: boolean;
+
+			try {
+				matches = this.#predicate(element);
+			} catch (error) {
+				return this.fail(error);
+			}
+
+			if (matches) {
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the elements that satisfy the
+ * Produces an iterator that yields the elements that satisfy the
  * {@link predicate}. This is the inverse of {@link reject}.
  *
  * @see {@link reject}
@@ -18,10 +48,13 @@ import type { reject } from "./";
  * // => [2, 4]
  * ```
  */
-export function filter<T>(iterable: Iterable<T>, predicate: (element: T) => boolean): Generator<T>;
+export function filter<T>(
+	iterable: Iterable<T>,
+	predicate: (element: T) => boolean,
+): FilterIterator<T>;
 
 /**
- * Produces a generator that yields the elements that satisfy the
+ * Produces an iterator that yields the elements that satisfy the
  * {@link predicate}. This is the inverse of {@link reject}.
  *
  * @see {@link reject}
@@ -40,14 +73,12 @@ export function filter<T>(iterable: Iterable<T>, predicate: (element: T) => bool
 export function filter<T, U extends T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => element is U,
-): Generator<U>;
-export function* filter<T>(
+): FilterIterator<U>;
+export function filter<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
-): Generator<T> {
-	for (const element of iterable) {
-		if (predicate(element)) yield element;
-	}
+): FilterIterator<T> {
+	return new FilterIterator(iterable, predicate);
 }
 
 if (import.meta.vitest) {
@@ -59,6 +90,28 @@ if (import.meta.vitest) {
 
 		expect(iter.next().value).toBe(2);
 		expect(iter.next().value).toBe(4);
+		expect(iter.next().done).toBe(true);
+	});
+
+	it("filter closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = filter(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
 		expect(iter.next().done).toBe(true);
 	});
 }

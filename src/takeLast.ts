@@ -2,7 +2,7 @@
 import type { take, takeWhile, takeLastWhile } from "./";
 
 /**
- * Produces a generator that yields the last elements {@link count} elements
+ * Produces an iterator that yields the last elements {@link count} elements
  * from the {@link iterable}.
  *
  * @throws {RangeError} Thrown if {@link count} is `NaN` or negative.
@@ -22,7 +22,7 @@ import type { take, takeWhile, takeLastWhile } from "./";
  * // => [4, 5]
  * ```
  */
-export function* takeLast<T>(iterable: Iterable<T>, count: number): Generator<T> {
+export function* takeLast<T>(iterable: Iterable<T>, count: number): IteratorObject<T, undefined> {
 	if (count < 0) {
 		throw new RangeError("'count' must be positive");
 	}

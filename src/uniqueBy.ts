@@ -1,11 +1,52 @@
-// Implementation taken from the proposal
+// The equality rules follow the proposal for Iterator.prototype.uniqueBy:
 // https://github.com/tc39/proposal-iterator-unique
 
-const isZero = (arg: unknown): arg is 0 => arg === 0;
-const isObj = (arg: unknown): arg is object => Object(arg) === arg;
+import { Adapter, done } from "./_adapter";
+
+export class UniqueByIterator<T> extends Adapter<T, T> {
+	readonly #selector: (element: T) => unknown;
+	readonly #seen = new Set<unknown>();
+
+	// The proposal keeps -0 and +0 distinct, but a Set treats them as the
+	// same value, so -0 is tracked separately.
+	#seenNegativeZero = false;
+
+	public constructor(iterable: Iterable<T>, selector: (element: T) => unknown) {
+		super(iterable);
+
+		this.#selector = selector;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+			let value: unknown;
+
+			try {
+				value = this.#selector(element);
+			} catch (error) {
+				return this.fail(error);
+			}
+
+			if (Object.is(value, -0)) {
+				if (!this.#seenNegativeZero) {
+					this.#seenNegativeZero = true;
+
+					return { done: false, value: element };
+				}
+			} else if (!this.#seen.has(value)) {
+				this.#seen.add(value);
+
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the unique elements of the {@link iterable}
+ * Produces an iterator that yields the unique elements of the {@link iterable}
  * according to values returned by the {@link selector}.
  *
  * @see {@link unique}
@@ -21,33 +62,11 @@ const isObj = (arg: unknown): arg is object => Object(arg) === arg;
  * // => ["Alice", "Bob", "Charlie"]
  * ```
  */
-export function* uniqueBy<T>(
+export function uniqueBy<T>(
 	iterable: Iterable<T>,
 	selector: (element: T) => unknown,
-): Generator<T> {
-	const objSeen = new WeakSet();
-	const primSeen = new Set();
-
-	let seenNegZero = false;
-
-	for (const element of iterable) {
-		const value = selector(element);
-
-		if (isZero(value) && 1 / value < 0) {
-			if (!seenNegZero) {
-				seenNegZero = true;
-				yield element;
-			}
-		} else if (isObj(value)) {
-			if (!objSeen.has(value)) {
-				objSeen.add(value);
-				yield element;
-			}
-		} else if (!primSeen.has(value)) {
-			primSeen.add(value);
-			yield element;
-		}
-	}
+): IteratorObject<T, undefined> {
+	return new UniqueByIterator(iterable, selector);
 }
 
 if (import.meta.vitest) {
@@ -77,5 +96,27 @@ if (import.meta.vitest) {
 		const iter = uniqueBy([a, a, b, b, c, c, d, d, e, e, f, f, g, g, h, h, i, i], (x) => x);
 
 		expect(iter.toArray()).toEqual([a, b, c, d, e, f, g, h, i]);
+	});
+
+	it("uniqueBy closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = uniqueBy(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
+		expect(iter.next().done).toBe(true);
 	});
 }

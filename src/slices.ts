@@ -2,7 +2,7 @@
 import type { chunks, windows } from "./";
 
 /**
- * Produces a generator that yields non-overlapping tuples with {@link size}
+ * Produces an iterator that yields non-overlapping tuples with {@link size}
  * elements over the {@link iterable}.
  *
  * If {@link size} does not divide evenly into the length of the
@@ -31,7 +31,7 @@ import type { chunks, windows } from "./";
  * // => [10]
  * ```
  */
-export function* slices<T>(iterable: Iterable<T>, size: number): Generator<T[]> {
+export function* slices<T>(iterable: Iterable<T>, size: number): IteratorObject<T[], undefined> {
 	if (size <= 0) {
 		throw new RangeError("'size' must be greater than 0");
 	}

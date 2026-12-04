@@ -1,8 +1,55 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { reduce } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class ScanIterator<T> extends Adapter<T, T> {
+	readonly #operation: (accumulator: T, value: T) => T;
+
+	#accumulator: T | undefined;
+	#started = false;
+
+	public constructor(
+		iterable: Iterable<T>,
+		operation: (accumulator: T, value: T) => T,
+		initialValue: T | undefined,
+	) {
+		super(iterable);
+
+		this.#operation = operation;
+		this.#accumulator = initialValue;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		if (!this.#started) {
+			this.#started = true;
+
+			if (this.#accumulator === undefined) {
+				if (!this.advance()) {
+					return done();
+				}
+
+				this.#accumulator = this.current;
+			}
+
+			return { done: false, value: this.#accumulator };
+		}
+
+		if (!this.advance()) {
+			return done();
+		}
+
+		try {
+			this.#accumulator = this.#operation(this.#accumulator as T, this.current);
+		} catch (error) {
+			return this.fail(error);
+		}
+
+		return { done: false, value: this.#accumulator };
+	}
+}
 
 /**
- * Produces a generator that yields each intermediate accumulator value
+ * Produces an iterator that yields each intermediate accumulator value
  * produced by calling {@link operation} on every element in the
  * {@link iterable}. The initial accumulator value is the first element in the
  * {@link iterable}.
@@ -25,10 +72,10 @@ import type { reduce } from "./";
 export function scan<T>(
 	iterable: Iterable<T>,
 	operation: (accumulator: T, value: T) => T,
-): Generator<T>;
+): ScanIterator<T>;
 
 /**
- * Produces a generator that yields each intermediate accumulator value
+ * Produces an iterator that yields each intermediate accumulator value
  * produced by calling {@link operation} on every element in the
  * {@link iterable}. The {@link initialValue} is used as the initial accumulator
  * value and is yielded first.
@@ -52,34 +99,13 @@ export function scan<T, U>(
 	iterable: Iterable<T>,
 	operation: (accumulator: U, value: T) => U,
 	initialValue: U,
-): Generator<U>;
-export function* scan<T>(
+): ScanIterator<U>;
+export function scan<T>(
 	iterable: Iterable<T>,
 	operation: (accumulator: T, value: T) => T,
 	initialValue?: T,
-): Generator<T> {
-	const iterator = iterable[Symbol.iterator]();
-
-	let next = iterator.next();
-	let accumulator: T;
-
-	if (initialValue !== undefined) {
-		accumulator = initialValue;
-	} else {
-		if (next.done) return;
-
-		accumulator = next.value;
-		next = iterator.next();
-	}
-
-	yield accumulator;
-
-	while (!next.done) {
-		accumulator = operation(accumulator, next.value);
-		yield accumulator;
-
-		next = iterator.next();
-	}
+): ScanIterator<T> {
+	return new ScanIterator(iterable, operation, initialValue);
 }
 
 if (import.meta.vitest) {
@@ -93,5 +119,32 @@ if (import.meta.vitest) {
 	it("scan with empty iterable", () => {
 		expect(scan<any>([], (a, b) => a + b).next().done).toBe(true);
 		expect(scan<any, number>([], (a, b) => a + b, 10).toArray()).toEqual([10]);
+	});
+
+	it("scan closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = scan(
+			source(),
+			() => {
+				throw new Error("boom");
+			},
+			0,
+		);
+
+		expect(iter.next().value).toBe(0);
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
+		expect(iter.next().done).toBe(true);
 	});
 }

@@ -1,8 +1,46 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { dedupe, uniqueBy } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class DedupeByIterator<T> extends Adapter<T, T> {
+	readonly #selector: (element: T) => unknown;
+
+	#isFirst = true;
+	#previousValue: unknown;
+
+	public constructor(iterable: Iterable<T>, selector: (element: T) => unknown) {
+		super(iterable);
+
+		this.#selector = selector;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+			let value: unknown;
+
+			try {
+				value = this.#selector(element);
+			} catch (error) {
+				return this.fail(error);
+			}
+
+			const isDuplicate = !this.#isFirst && Object.is(value, this.#previousValue);
+
+			this.#isFirst = false;
+			this.#previousValue = value;
+
+			if (!isDuplicate) {
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the elements of the {@link iterable},
+ * Produces an iterator that yields the elements of the {@link iterable},
  * skipping any element whose value returned by the {@link selector} is equal to
  * that of the element before it.
  *
@@ -23,21 +61,11 @@ import type { dedupe, uniqueBy } from "./";
  * // => ["apple", "banana", "apricot"]
  * ```
  */
-export function* dedupeBy<T>(
+export function dedupeBy<T>(
 	iterable: Iterable<T>,
 	selector: (element: T) => unknown,
-): Generator<T> {
-	let isFirst = true;
-	let previousValue: unknown;
-
-	for (const element of iterable) {
-		const value = selector(element);
-
-		if (isFirst || !Object.is(value, previousValue)) yield element;
-
-		isFirst = false;
-		previousValue = value;
-	}
+): DedupeByIterator<T> {
+	return new DedupeByIterator(iterable, selector);
 }
 
 if (import.meta.vitest) {
@@ -54,5 +82,27 @@ if (import.meta.vitest) {
 		const iter = dedupeBy([undefined, undefined, 1], (x) => x);
 
 		expect(iter.toArray()).toEqual([undefined, 1]);
+	});
+
+	it("dedupeBy closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = dedupeBy(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
+		expect(iter.next().done).toBe(true);
 	});
 }

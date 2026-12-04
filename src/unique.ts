@@ -1,8 +1,35 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { uniqueBy } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class UniqueIterator<T> extends Adapter<T, T> {
+	readonly #seen = new Set<T>();
+
+	#seenNegativeZero = false;
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+
+			if (Object.is(element, -0)) {
+				if (!this.#seenNegativeZero) {
+					this.#seenNegativeZero = true;
+
+					return { done: false, value: element };
+				}
+			} else if (!this.#seen.has(element)) {
+				this.#seen.add(element);
+
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the unique elements of the {@link iterable}.
+ * Produces an iterator that yields the unique elements of the {@link iterable}.
  *
  * @see {@link uniqueBy}
  *
@@ -17,22 +44,8 @@ import type { uniqueBy } from "./";
  * // => [1, 2, 3, 4, 5]
  * ```
  */
-export function* unique<T>(iterable: Iterable<T>): Generator<T> {
-	const seen = new Set<T>();
-
-	let seenNegativeZero = false;
-
-	for (const element of iterable) {
-		if (Object.is(element, -0)) {
-			if (!seenNegativeZero) {
-				seenNegativeZero = true;
-				yield element;
-			}
-		} else if (!seen.has(element)) {
-			seen.add(element);
-			yield element;
-		}
-	}
+export function unique<T>(iterable: Iterable<T>): IteratorObject<T, undefined> {
+	return new UniqueIterator(iterable);
 }
 
 if (import.meta.vitest) {

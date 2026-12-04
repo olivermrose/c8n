@@ -2,7 +2,7 @@
 import type { chunkBy, sliceWhen } from "./";
 
 /**
- * Produces a generator that yields chunks from the {@link iterable} where every
+ * Produces an iterator that yields chunks from the {@link iterable} where every
  * pair of adjacent elements in a chunk satisfies the {@link predicate}. A new
  * chunk starts when the {@link predicate} returns `false`.
  *
@@ -32,7 +32,7 @@ import type { chunkBy, sliceWhen } from "./";
 export function* chunkWhile<T>(
 	iterable: Iterable<T>,
 	predicate: (previous: T, next: T) => boolean,
-): Generator<T[]> {
+): IteratorObject<T[], undefined> {
 	let chunk: T[] = [];
 
 	for (const element of iterable) {

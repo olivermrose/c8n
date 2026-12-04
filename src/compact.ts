@@ -1,5 +1,21 @@
+import { Adapter, done } from "./_adapter";
+
+export class CompactIterator<T> extends Adapter<T, NonNullable<T>> {
+	public override next(): IteratorResult<NonNullable<T>, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+
+			if (element != null) {
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
+
 /**
- * Produces a generator that yields non-nullish elements from the
+ * Produces an iterator that yields non-nullish elements from the
  * {@link iterable}.
  *
  * @example
@@ -13,10 +29,8 @@
  * // => [1, 2, 3, 4, 5]
  * ```
  */
-export function* compact<T>(iterable: Iterable<T>): Generator<NonNullable<T>> {
-	for (const element of iterable) {
-		if (element != null) yield element;
-	}
+export function compact<T>(iterable: Iterable<T>): CompactIterator<T> {
+	return new CompactIterator(iterable);
 }
 
 if (import.meta.vitest) {

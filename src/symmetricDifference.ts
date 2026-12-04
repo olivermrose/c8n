@@ -2,7 +2,7 @@
 import type { intersect, union, difference } from "./";
 
 /**
- * Produces a generator that yields the distinct elements present in an odd
+ * Produces an iterator that yields the distinct elements present in an odd
  * number of the inputs, computed by folding the symmetric difference across
  * {@link source} and each of {@link others} in order.
  *
@@ -23,7 +23,7 @@ import type { intersect, union, difference } from "./";
 export function* symmetricDifference<T>(
 	source: Iterable<T>,
 	...others: Iterable<T>[]
-): Generator<T> {
+): IteratorObject<T, undefined> {
 	let first = new Set(source);
 	const sets = others.map((iter) => new Set(iter));
 

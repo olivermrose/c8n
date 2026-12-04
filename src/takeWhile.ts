@@ -1,8 +1,36 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { take, takeLast, takeLastWhile } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class TakeWhileIterator<T> extends Adapter<T, T> {
+	readonly #predicate: (element: T) => boolean;
+
+	public constructor(iterable: Iterable<T>, predicate: (element: T) => boolean) {
+		super(iterable);
+
+		this.#predicate = predicate;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		if (!this.advance()) {
+			return done();
+		}
+
+		const element = this.current;
+		let matches: boolean;
+
+		try {
+			matches = this.#predicate(element);
+		} catch (error) {
+			return this.fail(error);
+		}
+
+		return matches ? { done: false, value: element } : this.return();
+	}
+}
 
 /**
- * Produces a generator that yields the first elements from the {@link iterable}
+ * Produces an iterator that yields the first elements from the {@link iterable}
  * that satisfy the {@link predicate}.
  *
  * @see {@link take}
@@ -20,14 +48,11 @@ import type { take, takeLast, takeLastWhile } from "./";
  * // => [1, 2]
  * ```
  */
-export function* takeWhile<T>(
+export function takeWhile<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
-): Generator<T> {
-	for (const element of iterable) {
-		if (!predicate(element)) return;
-		yield element;
-	}
+): TakeWhileIterator<T> {
+	return new TakeWhileIterator(iterable, predicate);
 }
 
 if (import.meta.vitest) {
@@ -42,5 +67,27 @@ if (import.meta.vitest) {
 		expect(iter.next().done).toBe(true);
 
 		expect(takeWhile([], () => true).toArray()).toEqual([]);
+	});
+
+	it("takeWhile closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = takeWhile(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
+		expect(iter.next().done).toBe(true);
 	});
 }

@@ -1,8 +1,40 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { dropWhile, dropLast, dropLastWhile } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class DropIterator<T> extends Adapter<T, T> {
+	private remaining: number;
+
+	public constructor(iterable: Iterable<T>, count: number) {
+		super(iterable);
+
+		if (this.array === undefined) {
+			this.remaining = count;
+		} else {
+			this.index = count;
+			this.remaining = 0;
+		}
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.remaining > 0) {
+			if (!this.advance()) {
+				return done();
+			}
+
+			this.remaining--;
+		}
+
+		if (!this.advance()) {
+			return done();
+		}
+
+		return { done: false, value: this.current };
+	}
+}
 
 /**
- * Produces a generator that yields the elements from the {@link iterable}
+ * Produces an iterator that yields the elements from the {@link iterable}
  * except the first {@link count} elements.
  *
  * @throws {RangeError} Thrown if {@link count} is `NaN` or negative.
@@ -25,30 +57,12 @@ import type { dropWhile, dropLast, dropLastWhile } from "./";
  * // => [5, 6, 7, 8, 9]
  * ```
  */
-export function* drop<T>(iterable: Iterable<T>, count: number): Generator<T> {
+export function drop<T>(iterable: Iterable<T>, count: number): DropIterator<T> {
 	if (Number.isNaN(count) || count < 0) {
 		throw new RangeError("'count' must be positive");
 	}
 
-	const start = Math.trunc(count);
-
-	if (Array.isArray(iterable)) {
-		for (let i = start; i < iterable.length; i++) {
-			yield iterable[i];
-		}
-
-		return;
-	}
-
-	let index = 0;
-
-	for (const element of iterable) {
-		if (index >= start) {
-			yield element;
-		} else {
-			index++;
-		}
-	}
+	return new DropIterator(iterable, Math.trunc(count));
 }
 
 if (import.meta.vitest) {
@@ -85,5 +99,9 @@ if (import.meta.vitest) {
 	it("drop with invalid count", () => {
 		expect(() => drop([1], -1).next()).toThrow(RangeError);
 		expect(() => drop([1], Number.NaN).next()).toThrow(RangeError);
+	});
+
+	it("drop with an iterable shorter than the count", () => {
+		expect(drop(new Set([1, 2]), 5).toArray()).toEqual([]);
 	});
 }

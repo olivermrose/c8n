@@ -1,10 +1,10 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { dedupe } from "./";
 
-export type RunLengthEncode<T> = Generator<[element: T, count: number]>;
+export type RunLengthEncode<T> = IteratorObject<[element: T, count: number], undefined>;
 
 /**
- * Produces a generator that yields `[element, count]` tuples describing the
+ * Produces an iterator that yields `[element, count]` tuples describing the
  * consecutive runs of equal elements in the {@link iterable}.
  *
  * Elements are compared using {@link Object.is}, so consecutive `NaN`s are

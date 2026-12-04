@@ -1,5 +1,29 @@
+import { Adapter, done } from "./_adapter";
+
+export class StepByIterator<T> extends Adapter<T, T> {
+	readonly #step: number;
+
+	#position = 0;
+
+	public constructor(iterable: Iterable<T>, step: number) {
+		super(iterable);
+
+		this.#step = step;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			if (this.#position++ % this.#step === 0) {
+				return { done: false, value: this.current };
+			}
+		}
+
+		return done();
+	}
+}
+
 /**
- * Produces a generator that yields the elements from the {@link iterable} while
+ * Produces an iterator that yields the elements from the {@link iterable} while
  * skipping over {@link step} elements. The first element of the
  * {@link iterable} will always be yielded regardless of the given {@link step}.
  *
@@ -16,20 +40,12 @@
  * // => [0, 2, 4]
  * ```
  */
-export function* stepBy<T>(iterable: Iterable<T>, step: number): Generator<T> {
+export function stepBy<T>(iterable: Iterable<T>, step: number): StepByIterator<T> {
 	if (step <= 0 || Number.isNaN(step)) {
 		throw new RangeError("'step' must be greater than 0");
 	}
 
-	let i = 0;
-
-	for (const element of iterable) {
-		if (i % step === 0) {
-			yield element;
-		}
-
-		i++;
-	}
+	return new StepByIterator(iterable, step);
 }
 
 if (import.meta.vitest) {

@@ -2,7 +2,7 @@
 import type { intersect, union, symmetricDifference } from "./";
 
 /**
- * Produces a generator that yields the distinct elements from {@link source}
+ * Produces an iterator that yields the distinct elements from {@link source}
  * that are not present in any of the {@link others}, in the order they are
  * first encountered.
  *
@@ -20,7 +20,10 @@ import type { intersect, union, symmetricDifference } from "./";
  * // => [1]
  * ```
  */
-export function* difference<T>(source: Iterable<T>, ...others: Iterable<T>[]): Generator<T> {
+export function* difference<T>(
+	source: Iterable<T>,
+	...others: Iterable<T>[]
+): IteratorObject<T, undefined> {
 	let first = new Set(source);
 	const sets = others.map((iter) => new Set(iter));
 

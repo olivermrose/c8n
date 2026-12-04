@@ -2,7 +2,7 @@
 import { drop, type takeLast, type take, type takeWhile } from "./";
 
 /**
- * Produces a generator that yields the elements from the {@link iterable}
+ * Produces an iterator that yields the elements from the {@link iterable}
  * except those that satisfy the {@link predicate} from the start.
  *
  * @see {@link takeLast}
@@ -23,7 +23,7 @@ import { drop, type takeLast, type take, type takeWhile } from "./";
 export function* takeLastWhile<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
-): Generator<T> {
+): IteratorObject<T, undefined> {
 	const array = Array.from(iterable);
 
 	for (let i = array.length - 1; i >= 0; i--) {

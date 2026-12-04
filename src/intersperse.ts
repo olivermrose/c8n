@@ -1,5 +1,43 @@
+import { Adapter, done } from "./_adapter";
+
+export class IntersperseIterator<T> extends Adapter<T, T> {
+	readonly #separator: T;
+
+	#started = false;
+	#hasPending = false;
+
+	public constructor(iterable: Iterable<T>, separator: T) {
+		super(iterable);
+
+		this.#separator = separator;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		// The element read before the last separator is still in `current`.
+		if (this.#hasPending) {
+			this.#hasPending = false;
+
+			return { done: false, value: this.current };
+		}
+
+		if (!this.advance()) {
+			return done();
+		}
+
+		if (!this.#started) {
+			this.#started = true;
+
+			return { done: false, value: this.current };
+		}
+
+		this.#hasPending = true;
+
+		return { done: false, value: this.#separator };
+	}
+}
+
 /**
- * Produces a generator that yields the elements of the {@link iterable} with a
+ * Produces an iterator that yields the elements of the {@link iterable} with a
  * {@link separator} between adjacent elements.
  *
  * @example
@@ -12,18 +50,8 @@
  * // => [1, 42, 2, 42, 3]
  * ```
  */
-export function* intersperse<T>(iterable: Iterable<T>, separator: T): Generator<T> {
-	let first = true;
-
-	for (const element of iterable) {
-		if (first) {
-			first = false;
-		} else {
-			yield separator;
-		}
-
-		yield element;
-	}
+export function intersperse<T>(iterable: Iterable<T>, separator: T): IntersperseIterator<T> {
+	return new IntersperseIterator(iterable, separator);
 }
 
 if (import.meta.vitest) {

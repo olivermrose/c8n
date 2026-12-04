@@ -2,7 +2,7 @@
 import type { sliceBefore, sliceWhen } from "./";
 
 /**
- * Produces a generator that yields slices from the {@link iterable} where each
+ * Produces an iterator that yields slices from the {@link iterable} where each
  * slice ends after an element satisfies the {@link predicate}.
  *
  * @see {@link sliceBefore}
@@ -27,7 +27,7 @@ import type { sliceBefore, sliceWhen } from "./";
 export function* sliceAfter<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
-): Generator<T[]> {
+): IteratorObject<T[], undefined> {
 	let slice: T[] = [];
 
 	for (const element of iterable) {

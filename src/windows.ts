@@ -2,7 +2,7 @@
 import type { chunks, slices } from "./";
 
 /**
- * Produces a generator that yields overlapping tuples with {@link size}
+ * Produces an iterator that yields overlapping tuples with {@link size}
  * elements over the {@link iterable}.
  *
  * @throws {RangeError} Thrown if {@link size} is `NaN` or negative.
@@ -29,10 +29,10 @@ import type { chunks, slices } from "./";
  * // => [2, 3, 4, 5, 6]
  * ```
  */
-export function windows<T>(iterable: Iterable<T>, size: number): Generator<T[]>;
+export function windows<T>(iterable: Iterable<T>, size: number): IteratorObject<T[], undefined>;
 
 /**
- * Produces a generator that yields tuples with {@link size} elements moving
+ * Produces an iterator that yields tuples with {@link size} elements moving
  * {@link step} elements forward over the {@link iterable}.
  *
  * @throws {RangeError} Thrown if either {@link size} or {@link step} are `NaN` or less than or equal to `0`.
@@ -59,8 +59,16 @@ export function windows<T>(iterable: Iterable<T>, size: number): Generator<T[]>;
  * // => [6, 7, 8, 9, 10]
  * ```
  */
-export function windows<T>(iterable: Iterable<T>, size: number, step: number): Generator<T[]>;
-export function* windows<T>(iterable: Iterable<T>, size: number, step = 1): Generator<T[]> {
+export function windows<T>(
+	iterable: Iterable<T>,
+	size: number,
+	step: number,
+): IteratorObject<T[], undefined>;
+export function* windows<T>(
+	iterable: Iterable<T>,
+	size: number,
+	step = 1,
+): IteratorObject<T[], undefined> {
 	if (size <= 0 || Number.isNaN(size)) {
 		throw new RangeError("'size' must be greater than 0");
 	}

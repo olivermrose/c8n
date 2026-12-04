@@ -1,7 +1,52 @@
 import { stepBy } from "./";
+import { done } from "./_adapter";
+
+export class RangeIterator<T extends bigint | number> extends Iterator<T, undefined> {
+	readonly #descending: boolean;
+	readonly #end: T | undefined;
+
+	#value: T;
+	#finished = false;
+
+	public constructor(start: T, end: T | undefined) {
+		super();
+
+		this.#end = end;
+		this.#descending = end !== undefined && start > end;
+
+		this.#value = start;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		const value = this.#value;
+		const end = this.#end;
+
+		if (
+			this.#finished ||
+			(end !== undefined && (this.#descending ? value <= end : value >= end))
+		) {
+			this.#finished = true;
+			return done();
+		}
+
+		const step = typeof value === "bigint" ? 1n : 1;
+
+		// @ts-expect-error - value and step are guaranteed to share the same
+		// numeric type
+		this.#value = this.#descending ? value - step : value + step;
+
+		return { done: false, value };
+	}
+
+	public override return(): IteratorReturnResult<undefined> {
+		this.#finished = true;
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields values infinitely starting from
+ * Produces an iterator that yields values infinitely starting from
  * {@link start} by a step of `1n`. In other words, yields all values within
  * `start <= x < Infinity`.
  *
@@ -19,10 +64,10 @@ import { stepBy } from "./";
  * // => [1000n, 1001n, 1002n, 1003n, 1004n]
  * ```
  */
-export function range(start: bigint): Generator<bigint>;
+export function range(start: bigint): RangeIterator<bigint>;
 
 /**
- * Produces a generator that yields the values from {@link start} up to but not
+ * Produces an iterator that yields the values from {@link start} up to but not
  * including {@link end} by a step of `1n`. In other words, yields all values
  * within `start <= x < end`.
  *
@@ -53,10 +98,10 @@ export function range(start: bigint): Generator<bigint>;
  * // => [5n, 4n, 3n, 2n, 1n]
  * ```
  */
-export function range(start: bigint, end: bigint): Generator<bigint>;
+export function range(start: bigint, end: bigint): RangeIterator<bigint>;
 
 /**
- * Produces a generator that yields values infinitely starting from
+ * Produces an iterator that yields values infinitely starting from
  * {@link start} by a step of `1`. In other words, yields all values within
  * `start <= x < Infinity`.
  *
@@ -74,10 +119,10 @@ export function range(start: bigint, end: bigint): Generator<bigint>;
  * // => [1000, 1001, 1002, 1003, 1004]
  * ```
  */
-export function range(start: number): Generator<number>;
+export function range(start: number): RangeIterator<number>;
 
 /**
- * Produces a generator that yields the values from {@link start} up to but not
+ * Produces an iterator that yields the values from {@link start} up to but not
  * including {@link end} by a step of `1`. In other words, yields all values
  * within `start <= x < end`.
  *
@@ -108,17 +153,9 @@ export function range(start: number): Generator<number>;
  * // => [5, 4, 3, 2, 1]
  * ```
  */
-export function range(start: number, end: number): Generator<number>;
-export function* range<T extends bigint | number>(start: T, end?: T): Generator<T> {
-	if (typeof end !== "undefined" && start > end) {
-		for (let i = start; i > end; i--) {
-			yield i;
-		}
-	} else {
-		for (let i = start; end ? i < end : true; i++) {
-			yield i;
-		}
-	}
+export function range(start: number, end: number): RangeIterator<number>;
+export function range<T extends bigint | number>(start: T, end?: T): RangeIterator<T> {
+	return new RangeIterator(start, end);
 }
 
 if (import.meta.vitest) {
@@ -135,5 +172,21 @@ if (import.meta.vitest) {
 		expect(range(1000).take(5).toArray()).toEqual([1000, 1001, 1002, 1003, 1004]);
 
 		expect(stepBy(range(0, 10), 2).toArray()).toEqual([0, 2, 4, 6, 8]);
+	});
+
+	it("range with an end of zero", () => {
+		expect(range(-3, 0).toArray()).toEqual([-3, -2, -1]);
+		expect(range(3, 0).toArray()).toEqual([3, 2, 1]);
+		expect(range(-3n, 0n).toArray()).toEqual([-3n, -2n, -1n]);
+		expect(range(3n, 0n).toArray()).toEqual([3n, 2n, 1n]);
+		expect(range(2, 2).toArray()).toEqual([]);
+	});
+
+	it("range stays done after return", () => {
+		const iter = range(0);
+
+		expect(iter.next().value).toBe(0);
+		expect(iter.return?.()).toEqual({ done: true, value: undefined });
+		expect(iter.next().done).toBe(true);
 	});
 }

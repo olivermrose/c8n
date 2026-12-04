@@ -1,10 +1,10 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { chunkWhile, groupBy } from "./";
 
-export type ChunkBy<T, K> = Generator<[key: K, chunk: T[]]>;
+export type ChunkBy<T, K> = IteratorObject<[key: K, chunk: T[]], undefined>;
 
 /**
- * Produces a generator that yields `[key, chunk]` tuples where each chunk is a
+ * Produces an iterator that yields `[key, chunk]` tuples where each chunk is a
  * run of consecutive elements from the {@link iterable} that have the same key
  * returned by the {@link keySelector}.
  *

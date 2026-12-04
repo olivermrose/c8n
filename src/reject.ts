@@ -1,8 +1,38 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { filter } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class RejectIterator<T> extends Adapter<T, T> {
+	readonly #predicate: (element: T) => boolean;
+
+	public constructor(iterable: Iterable<T>, predicate: (element: T) => boolean) {
+		super(iterable);
+
+		this.#predicate = predicate;
+	}
+
+	public override next(): IteratorResult<T, undefined> {
+		while (this.advance()) {
+			const element = this.current;
+			let matches: boolean;
+
+			try {
+				matches = this.#predicate(element);
+			} catch (error) {
+				return this.fail(error);
+			}
+
+			if (!matches) {
+				return { done: false, value: element };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the elements that do not satisfy the
+ * Produces an iterator that yields the elements that do not satisfy the
  * {@link predicate}. This is the inverse of {@link filter}.
  *
  * @see {@link filter}
@@ -17,13 +47,11 @@ import type { filter } from "./";
  * // => [1, 3, 5]
  * ```
  */
-export function* reject<T>(
+export function reject<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
-): Generator<T> {
-	for (const element of iterable) {
-		if (!predicate(element)) yield element;
-	}
+): RejectIterator<T> {
+	return new RejectIterator(iterable, predicate);
 }
 
 if (import.meta.vitest) {
@@ -35,6 +63,28 @@ if (import.meta.vitest) {
 		expect(iter.next().value).toBe(1);
 		expect(iter.next().value).toBe(3);
 		expect(iter.next().value).toBe(5);
+		expect(iter.next().done).toBe(true);
+	});
+
+	it("reject closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = reject(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
 		expect(iter.next().done).toBe(true);
 	});
 }

@@ -3,7 +3,7 @@ import type { combinations, permutations } from "./";
 import type { Rest } from "./_internal";
 
 /**
- * Produces a generator that yields the Cartesian product of the
+ * Produces an iterator that yields the Cartesian product of the
  * {@link iterables}.
  *
  * @see {@link combinations}
@@ -25,7 +25,9 @@ import type { Rest } from "./_internal";
  * // => [2, "b"]
  * ```
  */
-export function* crossJoin<T extends unknown[]>(...iterables: Rest<T>): Generator<T> {
+export function* crossJoin<T extends unknown[]>(
+	...iterables: Rest<T>
+): IteratorObject<T, undefined> {
 	if (iterables.length === 0) return;
 
 	function* product(current: T[], i = 0): Generator<T> {

@@ -1,11 +1,14 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { dropWhile, takeWhile, type splitAt, type partition } from "./";
 
-export type Span<T> = [takeWhile: Generator<T>, dropWhile: Generator<T>];
+export type Span<T> = [
+	takeWhile: IteratorObject<T, undefined>,
+	dropWhile: IteratorObject<T, undefined>,
+];
 
 /**
- * Returns a pair of generators splitting the {@link iterable} at the first
- * element that does not satisfy the {@link predicate}. The first generator
+ * Returns a pair of iterators splitting the {@link iterable} at the first
+ * element that does not satisfy the {@link predicate}. The first iterator
  * yields the leading run of elements that satisfy the {@link predicate} and the
  * second yields the rest.
  *

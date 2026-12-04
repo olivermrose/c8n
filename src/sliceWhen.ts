@@ -2,7 +2,7 @@
 import type { sliceBefore, sliceAfter, chunkWhile } from "./";
 
 /**
- * Produces a generator that yields slices from the {@link iterable} where each
+ * Produces an iterator that yields slices from the {@link iterable} where each
  * slice starts after the adjacent elements satisfy the {@link predicate}.
  *
  * @see {@link sliceBefore}
@@ -30,7 +30,7 @@ import type { sliceBefore, sliceAfter, chunkWhile } from "./";
 export function* sliceWhen<T>(
 	iterable: Iterable<T>,
 	predicate: (previous: T, next: T) => boolean,
-): Generator<T[]> {
+): IteratorObject<T[], undefined> {
 	let slice: T[] = [];
 
 	for (const element of iterable) {

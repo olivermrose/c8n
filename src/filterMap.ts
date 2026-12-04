@@ -1,8 +1,37 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import { filter, map, type findMap } from "./";
+import { Adapter, done } from "./_adapter";
+
+export class FilterMapIterator<T, U> extends Adapter<T, U> {
+	readonly #transform: (element: T) => U | null | undefined;
+
+	public constructor(iterable: Iterable<T>, transform: (element: T) => U | null | undefined) {
+		super(iterable);
+
+		this.#transform = transform;
+	}
+
+	public override next(): IteratorResult<U, undefined> {
+		while (this.advance()) {
+			let value: U | null | undefined;
+
+			try {
+				value = this.#transform(this.current);
+			} catch (error) {
+				return this.fail(error);
+			}
+
+			if (value) {
+				return { done: false, value };
+			}
+		}
+
+		return done();
+	}
+}
 
 /**
- * Produces a generator that yields the truthy values returned by calling
+ * Produces an iterator that yields the truthy values returned by calling
  * {@link transform} on every element in the {@link iterable}. This can be used
  * in place of calling {@link filter} and {@link map} separately.
  *
@@ -37,14 +66,11 @@ import { filter, map, type findMap } from "./";
  * // => [1, 5]
  * ```
  */
-export function* filterMap<T, U>(
+export function filterMap<T, U>(
 	iterable: Iterable<T>,
 	transform: (element: T) => U | null | undefined,
-): Generator<U> {
-	for (const element of iterable) {
-		const value = transform(element);
-		if (value) yield value;
-	}
+): FilterMapIterator<T, U> {
+	return new FilterMapIterator(iterable, transform);
 }
 
 /* eslint-disable unicorn/prefer-number-properties */
@@ -61,5 +87,27 @@ if (import.meta.vitest) {
 
 		expect(iter1.toArray()).toEqual([1, 5]);
 		expect(iter2.toArray()).toEqual([1, 5]);
+	});
+
+	it("filterMap closes the source when the callback throws", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		const iter = filterMap(source(), () => {
+			throw new Error("boom");
+		});
+
+		expect(() => iter.next()).toThrow("boom");
+		expect(closed).toBe(true);
+		expect(iter.next().done).toBe(true);
 	});
 }

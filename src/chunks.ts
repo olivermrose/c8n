@@ -2,7 +2,7 @@
 import { windows, type slices } from "./";
 
 /**
- * Produces a generator that yields exact non-overlapping tuples with
+ * Produces an iterator that yields exact non-overlapping tuples with
  * {@link size} elements over the {@link iterable}.
  *
  * If {@link size} does not divide evenly into the length of the
@@ -30,7 +30,7 @@ import { windows, type slices } from "./";
  * // => [7, 8, 9]
  * ```
  */
-export function* chunks<T>(iterable: Iterable<T>, size: number): Generator<T[]> {
+export function* chunks<T>(iterable: Iterable<T>, size: number): IteratorObject<T[], undefined> {
 	yield* windows(iterable, size, size);
 }
 
