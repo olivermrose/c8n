@@ -19,7 +19,7 @@
 		}
 	},
 	"scripts": {
-		"build": "vp pack",
+		"build": "node scripts/sync-index.ts && vp pack",
 		"test": "vp test",
 		"test:ui": "vp test --ui",
 		"bench": "vp pack && vp test bench --no-file-parallelism --reporter=tree",
