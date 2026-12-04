@@ -7,7 +7,7 @@ export default defineConfig({
 	pack: {
 		entry: ["src/index.ts", "src/bigint/index.ts"],
 		minify: true,
-		target: ["es2020"],
+		target: ["es2025"],
 		define: {
 			"import.meta.vitest": "undefined",
 		},
