@@ -1,4 +1,5 @@
-import { sumOf } from "./";
+// oxlint-disable-next-line no-unused-vars - jsdoc
+import type { sumOf } from "./";
 
 /**
  * Returns the sum of the elements in the {@link iterable}.
@@ -14,7 +15,13 @@ import { sumOf } from "./";
  * ```
  */
 export function sum(iterable: Iterable<number>): number {
-	return sumOf(iterable, (element) => element);
+	let result = 0;
+
+	for (const element of iterable) {
+		result += element;
+	}
+
+	return result;
 }
 
 if (import.meta.vitest) {
