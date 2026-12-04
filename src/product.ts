@@ -21,7 +21,7 @@ if (import.meta.vitest) {
 	const { it, expect } = import.meta.vitest;
 
 	it("product", () => {
-		expect(product([])).toBe(0);
+		expect(product([])).toBe(1);
 		expect(product([2, 4, 6])).toBe(48);
 		expect(product([2, 4, 6].values())).toBe(48);
 	});

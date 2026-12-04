@@ -21,7 +21,7 @@ if (import.meta.vitest) {
 	const { it, expect } = import.meta.vitest;
 
 	it("product bigint", () => {
-		expect(product([])).toBe(0n);
+		expect(product([])).toBe(1n);
 		expect(product([2n, 4n, 6n])).toBe(48n);
 		expect(product([2n, 4n, 6n].values())).toBe(48n);
 	});

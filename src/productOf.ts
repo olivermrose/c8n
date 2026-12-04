@@ -18,19 +18,10 @@ import type { product } from "./";
  * ```
  */
 export function productOf<T>(iterable: Iterable<T>, selector: (element: T) => number): number {
-	let result: number | bigint;
+	let result = 1;
 
-	const iterator = iterable[Symbol.iterator]();
-	let next = iterator.next();
-
-	if (next.done) return 0;
-
-	result = selector(next.value);
-	next = iterator.next();
-
-	while (!next.done) {
-		result *= selector(next.value);
-		next = iterator.next();
+	for (const element of iterable) {
+		result *= selector(element);
 	}
 
 	return result;
@@ -42,7 +33,7 @@ if (import.meta.vitest) {
 	it("productOf", () => {
 		const names = ["Alice", "Bob", "Charlie"];
 
-		expect(productOf([], (x) => x)).toBe(0);
+		expect(productOf([], (x) => x)).toBe(1);
 		expect(productOf(names, (name) => name.length)).toBe(105);
 		expect(productOf([1, 2, 3], (x) => x * 2)).toBe(48);
 		expect(productOf([1, 2, 3].values(), (x) => x * 2)).toBe(48);
