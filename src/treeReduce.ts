@@ -1,3 +1,6 @@
+// A symbol marks empty slots because elements may be `undefined`
+const empty = Symbol("c8n:empty");
+
 /**
  * Returns a single value by combining the elements of the {@link iterable} with
  * {@link operation} in a balanced binary tree, rather than left-to-right as
@@ -32,53 +35,37 @@
  * ```
  */
 export function treeReduce<T>(iterable: Iterable<T>, operation: (a: T, b: T) => T): T {
-	const iterator = iterable[Symbol.iterator]();
+	// A stack of partial results, where the entry at index `i` (when not
+	// empty) holds a value combined from exactly 2 ** i elements. Combining two
+	// entries of equal size produces an entry of the next size up, mirroring
+	// the carry behaviour of binary addition and keeping the combination tree
+	// balanced.
+	const stack: (T | typeof empty)[] = [];
 
-	let next = iterator.next();
+	for (const element of iterable) {
+		let value = element;
+		let i = 0;
 
-	if (next.done) {
-		throw new TypeError("Tree reduce of a done iterator");
+		for (; i < stack.length && stack[i] !== empty; i++) {
+			value = operation(stack[i] as T, value);
+			stack[i] = empty;
+		}
+
+		stack[i] = value;
 	}
 
-	// A stack of partial results, where the entry at index `i` (when present)
-	// holds a value combined from exactly 2 ** i elements. Combining two entries
-	// of equal size produces an entry of the next size up, mirroring the carry
-	// behaviour of binary addition and keeping the combination tree balanced.
-	const stack: (T | undefined)[] = [];
-
-	while (!next.done) {
-		let value = next.value;
-
-		for (let i = 0; i < stack.length; i++) {
-			const pending = stack[i];
-
-			if (pending === undefined) {
-				stack[i] = value;
-				value = undefined as unknown as T;
-				break;
-			}
-
-			value = operation(pending, value);
-			stack[i] = undefined;
-		}
-
-		if (value !== undefined) {
-			stack.push(value);
-		}
-
-		next = iterator.next();
+	if (stack.length === 0) {
+		throw new TypeError("Tree reduce of a done iterator");
 	}
 
 	// Collapse any remaining partial results from smallest to largest so the
 	// final combination order stays balanced.
-	let accumulator: T | undefined;
+	let accumulator: T | typeof empty = empty;
 
 	for (const pending of stack) {
-		if (pending === undefined) {
-			continue;
+		if (pending !== empty) {
+			accumulator = accumulator === empty ? pending : operation(pending, accumulator);
 		}
-
-		accumulator = accumulator === undefined ? pending : operation(pending, accumulator);
 	}
 
 	return accumulator as T;
@@ -98,5 +85,11 @@ if (import.meta.vitest) {
 
 	it("treeReduce throws with empty iterable", () => {
 		expect(() => treeReduce([], () => 0)).toThrow("done iterator");
+	});
+
+	it("treeReduce with undefined elements", () => {
+		const result = treeReduce([undefined, "a", undefined, "b"], (a, b) => `(${a} ${b})`);
+
+		expect(result).toBe("((undefined a) (undefined b))");
 	});
 }
