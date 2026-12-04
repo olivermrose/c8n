@@ -55,7 +55,9 @@ export function* zip<T extends unknown[]>(...iterables: Rest<T>): Generator<T> {
 	const iterators = iterables.map((iter) => iter[Symbol.iterator]());
 
 	while (true) {
-		const tuple = Array.from({ length: iterators.length });
+		// new Array(length) is faster than Array.from({ length })
+		// oxlint-disable-next-line unicorn/no-new-array
+		const tuple = new Array(iterators.length);
 
 		for (let i = 0; i < iterators.length; i++) {
 			const result = iterators[i].next();
