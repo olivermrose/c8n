@@ -56,7 +56,7 @@ export function groupBy<T, K, V>(
 		const key = keySelector(element);
 
 		const group = map.get(key) ?? [];
-		group.push(valueTransform?.(element) ?? element);
+		group.push(valueTransform ? valueTransform(element) : element);
 
 		map.set(key, group);
 	}
@@ -95,6 +95,20 @@ if (import.meta.vitest) {
 				[3, ["ABC", "DEF"]],
 				[2, ["AB"]],
 				[4, ["ABCD"]],
+			]),
+		);
+	});
+
+	it("groupBy keeps nullish values from valueTransform", () => {
+		const map = groupBy(
+			[1, 2, 3],
+			(x) => x % 2,
+			() => undefined,
+		);
+		expect(map).toEqual(
+			new Map([
+				[1, [undefined, undefined]],
+				[0, [undefined]],
 			]),
 		);
 	});

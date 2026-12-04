@@ -56,7 +56,7 @@ export function associateBy<T, K, V>(
 	const map = new Map<K, T | V>();
 
 	for (const element of iterable) {
-		map.set(keySelector(element), valueTransform?.(element) ?? element);
+		map.set(keySelector(element), valueTransform ? valueTransform(element) : element);
 	}
 
 	return map;
@@ -92,6 +92,20 @@ if (import.meta.vitest) {
 				["A", "a"],
 				["B", "b"],
 				["C", "c"],
+			]),
+		);
+	});
+
+	it("associateBy keeps nullish values from valueTransform", () => {
+		const map = associateBy(
+			[1, 2],
+			(x) => x,
+			() => null,
+		);
+		expect(map).toEqual(
+			new Map([
+				[1, null],
+				[2, null],
 			]),
 		);
 	});
