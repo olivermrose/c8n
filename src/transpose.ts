@@ -43,6 +43,10 @@
 export function transpose<T>(matrix: T[][]): T[][] {
 	const transposed: T[][] = [];
 
+	if (matrix.length === 0) {
+		return transposed;
+	}
+
 	for (let y = 0; y < matrix[0].length; y++) {
 		transposed[y] = [];
 
@@ -82,5 +86,9 @@ if (import.meta.vitest) {
 			[1, 3, 5],
 			[2, 4, 6],
 		]);
+	});
+
+	it("transpose with an empty matrix", () => {
+		expect(transpose([])).toEqual([]);
 	});
 }
