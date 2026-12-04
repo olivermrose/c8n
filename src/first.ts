@@ -23,7 +23,13 @@ import type { last } from "./";
  * ```
  */
 export function first<T>(iterable: Iterable<T>): T | undefined {
-	const result = iterable[Symbol.iterator]().next();
+	const iterator = iterable[Symbol.iterator]();
+	const result = iterator.next();
+
+	if (result.done) return undefined;
+
+	iterator.return?.();
+
 	return result.value;
 }
 
@@ -38,5 +44,31 @@ if (import.meta.vitest) {
 
 		expect(first(naturals())).toBe(0);
 		expect(first([])).toBeUndefined();
+	});
+
+	it("first closes the iterator", () => {
+		let closed = false;
+
+		function* source() {
+			try {
+				yield 1;
+				/* v8 ignore next */
+				yield 2;
+			} finally {
+				closed = true;
+			}
+		}
+
+		expect(first(source())).toBe(1);
+		expect(closed).toBe(true);
+	});
+
+	it("first ignores the return value of an empty generator", () => {
+		// oxlint-disable-next-line require-yield
+		function* empty(): Generator<number, number> {
+			return 42;
+		}
+
+		expect(first(empty())).toBeUndefined();
 	});
 }
