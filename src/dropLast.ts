@@ -23,12 +23,12 @@ import { take, type dropLastWhile, type drop, type dropWhile } from "./";
  * ```
  */
 export function* dropLast<T>(iterable: Iterable<T>, count: number): IteratorObject<T, undefined> {
-	if (count < 0) {
+	if (Number.isNaN(count) || count < 0) {
 		throw new RangeError("'count' must be positive");
 	}
 
 	const array = Array.isArray(iterable) ? iterable : Array.from(iterable);
-	yield* take(array, Math.max(array.length - count, 0));
+	yield* take(array, Math.max(array.length - Math.trunc(count), 0));
 }
 
 if (import.meta.vitest) {
@@ -50,5 +50,13 @@ if (import.meta.vitest) {
 
 	it("dropLast throws with negative count", () => {
 		expect(() => dropLast([], -1).toArray()).toThrow("'count'");
+	});
+
+	it("dropLast truncates a fractional count", () => {
+		expect(dropLast([1, 2, 3], 1.5).toArray()).toEqual([1, 2]);
+	});
+
+	it("dropLast throws with NaN count", () => {
+		expect(() => dropLast([], Number.NaN).toArray()).toThrow("'count'");
 	});
 }

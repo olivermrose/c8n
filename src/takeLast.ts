@@ -23,13 +23,13 @@ import type { take, takeWhile, takeLastWhile } from "./";
  * ```
  */
 export function* takeLast<T>(iterable: Iterable<T>, count: number): IteratorObject<T, undefined> {
-	if (count < 0) {
+	if (Number.isNaN(count) || count < 0) {
 		throw new RangeError("'count' must be positive");
 	}
 
 	const array = Array.isArray(iterable) ? iterable : Array.from(iterable);
 
-	for (let i = Math.max(array.length - count, 0); i < array.length; i++) {
+	for (let i = Math.max(array.length - Math.trunc(count), 0); i < array.length; i++) {
 		yield array[i];
 	}
 }
@@ -54,5 +54,13 @@ if (import.meta.vitest) {
 
 	it("takeLast throws with negative count", () => {
 		expect(() => takeLast([], -1).toArray()).toThrow("'count'");
+	});
+
+	it("takeLast truncates a fractional count", () => {
+		expect(takeLast([1, 2, 3], 1.5).toArray()).toEqual([3]);
+	});
+
+	it("takeLast throws with NaN count", () => {
+		expect(() => takeLast([], Number.NaN).toArray()).toThrow("'count'");
 	});
 }
