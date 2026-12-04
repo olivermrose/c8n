@@ -45,10 +45,7 @@ describe.each(SIZES)("n = %i", (size) => {
 	});
 
 	compare("partition", {
-		c8n: () => {
-			const [active, inactive] = partition(accounts, (account) => account.active);
-			return [active.toArray(), inactive.toArray()];
-		},
+		c8n: () => partition(accounts, (account) => account.active),
 		"Array filter twice": () => [
 			accounts.filter((account) => account.active),
 			accounts.filter((account) => !account.active),
