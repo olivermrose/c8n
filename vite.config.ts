@@ -14,6 +14,12 @@ export default defineConfig({
 	},
 	test: {
 		includeSource: ["src/**/*.ts"],
+		server: {
+			deps: {
+				// https://vitest.dev/guide/benchmarking#module-runner-overhead
+				external: [/\/dist\/.*\.mjs$/],
+			},
+		},
 		exclude: ["src/index.ts", "src/_internal.ts", ...configDefaults.exclude],
 		coverage: {
 			enabled: true,

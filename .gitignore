@@ -39,3 +39,4 @@ jspm_packages/
 .DS_Store
 .vitest/
 dist/
+benchmark/results.json
