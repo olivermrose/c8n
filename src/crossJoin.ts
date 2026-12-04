@@ -30,14 +30,26 @@ export function* crossJoin<T extends unknown[]>(
 ): IteratorObject<T, undefined> {
 	if (iterables.length === 0) return;
 
-	function* product(current: T[], i = 0): Generator<T> {
-		if (i === iterables.length) {
+	// Every iterable after the first is read once per combination of the ones
+	// before it, so they're read into arrays up front to support one-shot
+	// iterators. An empty one means there are no combinations at all.
+	const pools: Iterable<unknown>[] = [iterables[0]];
+
+	for (let i = 1; i < iterables.length; i++) {
+		const pool = Array.from(iterables[i]);
+		if (pool.length === 0) return;
+
+		pools.push(pool);
+	}
+
+	function* product(current: unknown[], i = 0): Generator<T> {
+		if (i === pools.length) {
 			yield current as T;
 			return;
 		}
 
-		for (const value of iterables[i]) {
-			yield* product([...current, value as T], i + 1);
+		for (const value of pools[i]) {
+			yield* product([...current, value], i + 1);
 		}
 	}
 
@@ -57,5 +69,25 @@ if (import.meta.vitest) {
 		expect(product.next().done).toBe(true);
 
 		expect(crossJoin().next().done).toBe(true);
+	});
+
+	it("crossJoin with one-shot iterables", () => {
+		const product = crossJoin([1, 2].values(), ["a", "b"].values());
+
+		expect(product.toArray()).toEqual([
+			[1, "a"],
+			[1, "b"],
+			[2, "a"],
+			[2, "b"],
+		]);
+	});
+
+	it("crossJoin does not read the first iterable when a later one is empty", () => {
+		function* naturals() {
+			/* v8 ignore next */
+			for (let i = 0; ; i++) yield i;
+		}
+
+		expect(crossJoin(naturals(), []).toArray()).toEqual([]);
 	});
 }
