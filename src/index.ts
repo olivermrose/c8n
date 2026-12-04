@@ -60,6 +60,7 @@ export * from "./minWith";
 export * from "./mode";
 export * from "./none";
 export * from "./partition";
+export * from "./peekable";
 export * from "./permutations";
 export * from "./pipe";
 export * from "./product";
