@@ -6,24 +6,26 @@ export class ScanIterator<T> extends Adapter<T, T> {
 	readonly #operation: (accumulator: T, value: T) => T;
 
 	#accumulator: T | undefined;
+	#hasAccumulator: boolean;
 	#started = false;
 
 	public constructor(
 		iterable: Iterable<T>,
 		operation: (accumulator: T, value: T) => T,
-		initialValue: T | undefined,
+		...initialValue: [initialValue?: T]
 	) {
 		super(iterable);
 
 		this.#operation = operation;
-		this.#accumulator = initialValue;
+		this.#hasAccumulator = initialValue.length > 0;
+		this.#accumulator = initialValue[0];
 	}
 
 	public override next(): IteratorResult<T, undefined> {
 		if (!this.#started) {
 			this.#started = true;
 
-			if (this.#accumulator === undefined) {
+			if (!this.#hasAccumulator) {
 				if (!this.advance()) {
 					return done();
 				}
@@ -31,7 +33,7 @@ export class ScanIterator<T> extends Adapter<T, T> {
 				this.#accumulator = this.current;
 			}
 
-			return { done: false, value: this.#accumulator };
+			return { done: false, value: this.#accumulator as T };
 		}
 
 		if (!this.advance()) {
@@ -103,9 +105,9 @@ export function scan<T, U>(
 export function scan<T>(
 	iterable: Iterable<T>,
 	operation: (accumulator: T, value: T) => T,
-	initialValue?: T,
+	...initialValue: [initialValue?: T]
 ): ScanIterator<T> {
-	return new ScanIterator(iterable, operation, initialValue);
+	return new ScanIterator(iterable, operation, ...initialValue);
 }
 
 if (import.meta.vitest) {
@@ -146,5 +148,11 @@ if (import.meta.vitest) {
 		expect(() => iter.next()).toThrow("boom");
 		expect(closed).toBe(true);
 		expect(iter.next().done).toBe(true);
+	});
+
+	it("scan accepts undefined as the initial value", () => {
+		const iter = scan(["a", "b"], (a: string | undefined, b) => `${a}${b}`, undefined);
+
+		expect(iter.toArray()).toEqual([undefined, "undefineda", "undefinedab"]);
 	});
 }

@@ -65,27 +65,24 @@ export function reduce<T, U>(
 export function reduce<T>(
 	iterable: Iterable<T>,
 	operation: (accumulator: T, value: T) => T,
-	initialValue?: T,
+	...initialValue: [initialValue?: T]
 ): T {
-	const iterator = iterable[Symbol.iterator]();
+	// The argument count tells a missing initial value apart from an explicit
+	// `undefined`, like `Array.prototype.reduce` does.
+	let hasAccumulator = initialValue.length > 0;
+	let accumulator = initialValue[0] as T;
 
-	let next = iterator.next();
-	let accumulator: T;
-
-	if (initialValue !== undefined) {
-		accumulator = initialValue;
-	} else {
-		if (next.done) {
-			throw new TypeError("Reduce of a done iterator with no initial value");
+	for (const element of iterable) {
+		if (hasAccumulator) {
+			accumulator = operation(accumulator, element);
+		} else {
+			accumulator = element;
+			hasAccumulator = true;
 		}
-
-		accumulator = next.value;
-		next = iterator.next();
 	}
 
-	while (!next.done) {
-		accumulator = operation(accumulator, next.value);
-		next = iterator.next();
+	if (!hasAccumulator) {
+		throw new TypeError("Reduce of a done iterator with no initial value");
 	}
 
 	return accumulator;
@@ -102,5 +99,11 @@ if (import.meta.vitest) {
 	it("reduce throws with empty iterable", () => {
 		expect(() => reduce([], () => {})).toThrow("done iterator");
 		expect(() => reduce([], () => 0, 0)).not.toThrow("done iterator");
+	});
+
+	it("reduce accepts undefined as the initial value", () => {
+		const result = reduce(["a", "b"], (a: string | undefined, b) => `${a}${b}`, undefined);
+
+		expect(result).toBe("undefinedab");
 	});
 }

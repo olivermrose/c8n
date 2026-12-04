@@ -52,15 +52,15 @@ export function reduceRight<T, U>(
 export function reduceRight<T>(
 	iterable: Iterable<T>,
 	operation: (accumulator: T, value: T) => T,
-	initialValue?: T,
+	...initialValue: [initialValue?: T]
 ): T {
-	const array = [...iterable];
+	const array = Array.isArray(iterable) ? iterable : [...iterable];
 
 	let index = array.length - 1;
 	let accumulator: T;
 
-	if (initialValue !== undefined) {
-		accumulator = initialValue;
+	if (initialValue.length > 0) {
+		accumulator = initialValue[0] as T;
 	} else {
 		if (index < 0) {
 			throw new TypeError("Reduce of a done iterator with no initial value");
@@ -88,5 +88,11 @@ if (import.meta.vitest) {
 	it("reduceRight throws with empty iterable", () => {
 		expect(() => reduceRight([], () => 0)).toThrow("done iterator");
 		expect(() => reduceRight([], () => 0, 0)).not.toThrow("done iterator");
+	});
+
+	it("reduceRight accepts undefined as the initial value", () => {
+		const result = reduceRight(["a", "b"], (a: string | undefined, b) => `${a}${b}`, undefined);
+
+		expect(result).toBe("undefinedba");
 	});
 }
