@@ -16,3 +16,20 @@
  * ```
  */
 export type Rest<T extends unknown[]> = { [K in keyof T]: Iterable<T[K]> };
+
+/**
+ * Closes the {@link iterators} from {@link start} onwards, except the one at
+ * {@link skip}, which has already finished or thrown and so must not be
+ * closed.
+ */
+export function closeIterators(
+	iterators: readonly (Iterator<unknown> | undefined)[],
+	skip = -1,
+	start = 0,
+): void {
+	for (let i = start; i < iterators.length; i++) {
+		if (i !== skip) {
+			iterators[i]?.return?.();
+		}
+	}
+}

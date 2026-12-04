@@ -1,6 +1,6 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { unzip, zipLongest, zipStrict } from "./";
-import type { Rest } from "./_internal";
+import { closeIterators, type Rest } from "./_internal";
 import { done } from "./_adapter";
 
 export class ZipIterator<T extends unknown[]> extends Iterator<T, undefined> {
@@ -32,10 +32,22 @@ export class ZipIterator<T extends unknown[]> extends Iterator<T, undefined> {
 		const tuple = new Array(iterators.length);
 
 		for (let i = 0; i < iterators.length; i++) {
-			const result = iterators[i].next();
+			const iterator = iterators[i];
+			let result: IteratorResult<unknown>;
 
+			try {
+				result = iterator.next();
+			} catch (error) {
+				this.#iterators = undefined;
+				closeIterators(iterators, i);
+				throw error;
+			}
+
+			// The shortest iterable decides the length, so the others are closed
+			// rather than left suspended.
 			if (result.done) {
 				this.#iterators = undefined;
+				closeIterators(iterators, i);
 				return done();
 			}
 
@@ -52,9 +64,7 @@ export class ZipIterator<T extends unknown[]> extends Iterator<T, undefined> {
 		this.#iterators = undefined;
 
 		if (iterators !== undefined) {
-			for (const iterator of iterators) {
-				iterator.return?.();
-			}
+			closeIterators(iterators);
 		}
 
 		return done();
@@ -171,5 +181,49 @@ if (import.meta.vitest) {
 		iter.toArray();
 
 		expect(iter.next().done).toBe(true);
+	});
+
+	it("zip closes the longer iterables when the shortest finishes", () => {
+		const closed: string[] = [];
+
+		function tracked(closed: string[], name: string, length: number) {
+			return (function* () {
+				try {
+					for (let i = 0; i < length; i++) yield i;
+				} finally {
+					closed.push(name);
+				}
+			})();
+		}
+
+		const iter = zip(tracked(closed, "long", 5), tracked(closed, "short", 1));
+
+		expect(iter.toArray()).toEqual([[0, 0]]);
+		expect(closed).toEqual(["short", "long"]);
+	});
+
+	it("zip closes the other iterables when one throws", () => {
+		const closed: string[] = [];
+
+		function tracked(closed: string[], name: string, length: number) {
+			return (function* () {
+				try {
+					for (let i = 0; i < length; i++) yield i;
+				} finally {
+					closed.push(name);
+				}
+			})();
+		}
+
+		const failing: Iterable<number> = {
+			[Symbol.iterator]: () => ({
+				next: () => {
+					throw new Error("boom");
+				},
+			}),
+		};
+
+		expect(() => zip(tracked(closed, "a", 5), failing).next()).toThrow("boom");
+		expect(closed).toEqual(["a"]);
 	});
 }

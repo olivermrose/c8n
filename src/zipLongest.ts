@@ -1,11 +1,12 @@
 // oxlint-disable-next-line no-unused-vars - jsdoc
 import type { zip, zipStrict } from "./";
-import type { Rest } from "./_internal";
+import { closeIterators, type Rest } from "./_internal";
 import { done } from "./_adapter";
 
 export class ZipLongestIterator<T extends unknown[]> extends Iterator<T, undefined> {
 	#iterables: Iterable<unknown>[] | undefined;
-	#iterators: Iterator<unknown>[] | undefined;
+	#iterators: (Iterator<unknown> | undefined)[] | undefined;
+	#active = 0;
 
 	public constructor(iterables: Iterable<unknown>[]) {
 		super();
@@ -26,23 +27,42 @@ export class ZipLongestIterator<T extends unknown[]> extends Iterator<T, undefin
 			this.#iterables = undefined;
 			iterators = iterables.map((iterable) => iterable[Symbol.iterator]());
 			this.#iterators = iterators;
+			this.#active = iterators.length;
 		}
 
 		// oxlint-disable-next-line unicorn/no-new-array
 		const tuple = new Array(iterators.length);
-		let finished = 0;
 
 		for (let i = 0; i < iterators.length; i++) {
-			const result = iterators[i].next();
+			const iterator = iterators[i];
+
+			// A finished iterator is not read again, since the iterator protocol
+			// does not require it to stay finished.
+			if (iterator === undefined) {
+				tuple[i] = undefined;
+				continue;
+			}
+
+			let result: IteratorResult<unknown>;
+
+			try {
+				result = iterator.next();
+			} catch (error) {
+				this.#iterators = undefined;
+				closeIterators(iterators, i);
+				throw error;
+			}
 
 			if (result.done) {
-				finished++;
+				iterators[i] = undefined;
+				this.#active--;
+				tuple[i] = undefined;
 			} else {
 				tuple[i] = result.value;
 			}
 		}
 
-		if (finished === iterators.length) {
+		if (this.#active === 0) {
 			this.#iterators = undefined;
 			return done();
 		}
@@ -57,9 +77,7 @@ export class ZipLongestIterator<T extends unknown[]> extends Iterator<T, undefin
 		this.#iterators = undefined;
 
 		if (iterators !== undefined) {
-			for (const iterator of iterators) {
-				iterator.return?.();
-			}
+			closeIterators(iterators);
 		}
 
 		return done();
@@ -138,5 +156,56 @@ if (import.meta.vitest) {
 		iter.toArray();
 
 		expect(iter.next().done).toBe(true);
+	});
+
+	it("zipLongest does not read a finished iterable again", () => {
+		let calls = 0;
+
+		const counted: Iterable<number> = {
+			[Symbol.iterator]: () => ({
+				next: () => {
+					calls++;
+					return { done: true, value: undefined };
+				},
+			}),
+		};
+
+		expect(zipLongest(counted, [1, 2, 3]).toArray()).toEqual([
+			[undefined, 1],
+			[undefined, 2],
+			[undefined, 3],
+		]);
+		expect(calls).toBe(1);
+	});
+
+	it("zipLongest fills finished positions instead of leaving holes", () => {
+		const [tuple] = zipLongest([], [1]).toArray();
+
+		expect(0 in tuple).toBe(true);
+	});
+
+	it("zipLongest closes the other iterables when one throws", () => {
+		const closed: string[] = [];
+
+		function tracked(closed: string[], name: string, length: number) {
+			return (function* () {
+				try {
+					for (let i = 0; i < length; i++) yield i;
+				} finally {
+					closed.push(name);
+				}
+			})();
+		}
+
+		const failing: Iterable<number> = {
+			[Symbol.iterator]: () => ({
+				next: () => {
+					throw new Error("boom");
+				},
+			}),
+		};
+
+		expect(() => zipLongest(tracked(closed, "a", 5), failing).next()).toThrow("boom");
+		expect(closed).toEqual(["a"]);
 	});
 }
