@@ -23,22 +23,17 @@ export function maxBy<T>(
 	iterable: Iterable<T>,
 	selector: (element: T) => bigint | number,
 ): T | undefined {
-	const iterator = iterable[Symbol.iterator]();
+	let max: T | undefined;
+	let maxValue: bigint | number = 0;
+	let found = false;
 
-	let next = iterator.next();
+	for (const element of iterable) {
+		const value = selector(element);
 
-	let max = next.value;
-	let maxVal = selector(max);
-
-	while (!next.done) {
-		next = iterator.next();
-		if (next.done) break;
-
-		const val = selector(next.value);
-
-		if (val > maxVal) {
-			max = next.value;
-			maxVal = val;
+		if (!found || value > maxValue) {
+			max = element;
+			maxValue = value;
+			found = true;
 		}
 	}
 
@@ -46,7 +41,7 @@ export function maxBy<T>(
 }
 
 if (import.meta.vitest) {
-	const { it, expect } = import.meta.vitest;
+	const { it, expect, vi } = import.meta.vitest;
 
 	it("maxBy with bigints", () => {
 		const points = [
@@ -72,5 +67,12 @@ if (import.meta.vitest) {
 
 		expect(max).toEqual({ x: 5, y: 4 });
 		expect(maxBy([], () => 0)).toBeUndefined();
+	});
+
+	it("maxBy does not call the selector on an empty iterable", () => {
+		const selector = vi.fn(() => 0);
+
+		expect(maxBy([], selector)).toBeUndefined();
+		expect(selector).not.toHaveBeenCalled();
 	});
 }

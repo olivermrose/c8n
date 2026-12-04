@@ -23,22 +23,17 @@ export function minBy<T>(
 	iterable: Iterable<T>,
 	selector: (element: T) => bigint | number,
 ): T | undefined {
-	const iterator = iterable[Symbol.iterator]();
+	let min: T | undefined;
+	let minValue: bigint | number = 0;
+	let found = false;
 
-	let next = iterator.next();
+	for (const element of iterable) {
+		const value = selector(element);
 
-	let min = next.value;
-	let minVal = selector(min);
-
-	while (!next.done) {
-		next = iterator.next();
-		if (next.done) break;
-
-		const val = selector(next.value);
-
-		if (val < minVal) {
-			min = next.value;
-			minVal = val;
+		if (!found || value < minValue) {
+			min = element;
+			minValue = value;
+			found = true;
 		}
 	}
 
@@ -46,7 +41,7 @@ export function minBy<T>(
 }
 
 if (import.meta.vitest) {
-	const { it, expect } = import.meta.vitest;
+	const { it, expect, vi } = import.meta.vitest;
 
 	it("minBy with bigints", () => {
 		const points = [
@@ -72,5 +67,12 @@ if (import.meta.vitest) {
 
 		expect(min).toEqual({ x: 3, y: 2 });
 		expect(minBy([], () => 0)).toBeUndefined();
+	});
+
+	it("minBy does not call the selector on an empty iterable", () => {
+		const selector = vi.fn(() => 0);
+
+		expect(minBy([], selector)).toBeUndefined();
+		expect(selector).not.toHaveBeenCalled();
 	});
 }
