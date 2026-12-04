@@ -31,7 +31,7 @@ export function* sliceBefore<T>(
 	let slice: T[] = [];
 
 	for (const element of iterable) {
-		if (predicate(element)) {
+		if (slice.length > 0 && predicate(element)) {
 			yield slice;
 			slice = [];
 		}
@@ -55,5 +55,18 @@ if (import.meta.vitest) {
 		expect(iter.next().value).toEqual([3, 4, 5, 6]);
 		expect(iter.next().value).toEqual([7, 8, 9, 10]);
 		expect(iter.next().done).toBe(true);
+	});
+
+	it("sliceBefore with matching first element", () => {
+		const iter = sliceBefore([1, 2, 1, 3], (x) => x === 1);
+
+		expect(iter.toArray()).toEqual([
+			[1, 2],
+			[1, 3],
+		]);
+	});
+
+	it("sliceBefore with empty", () => {
+		expect(sliceBefore([], () => true).next().done).toBe(true);
 	});
 }
