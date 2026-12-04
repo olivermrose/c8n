@@ -1,14 +1,16 @@
 /**
- * Returns the largest element from the values returned by calling
- * {@link comparator} on every element in the {@link iterable}. If the
- * {@link iterable} is empty, returns `undefined`.
+ * Returns the largest element in the {@link iterable} according to the
+ * {@link comparator}, or `undefined` if the {@link iterable} is empty. When
+ * several elements are the largest, the first of them is returned.
+ *
+ * The {@link comparator} follows the convention of {@link Array.sort}.
  *
  * @example
  * ```ts
  * import { maxWith } from "c8n";
  *
  * const names = ["Alice", "Bob", "Charlie"];
- * const max = maxWith(names, (a, b) => b.length - a.length);
+ * const max = maxWith(names, (a, b) => a.length - b.length);
  *
  * console.log(max);
  * // => "Charlie"
@@ -18,17 +20,15 @@ export function maxWith<T>(
 	iterable: Iterable<T>,
 	comparator: (a: T, b: T) => number,
 ): T | undefined {
-	const iterator = iterable[Symbol.iterator]();
+	let max: T | undefined;
+	let found = false;
 
-	let next = iterator.next();
-	let max = next.value;
-
-	while (!next.done) {
-		next = iterator.next();
-		if (next.done) break;
-
-		if (comparator(max, next.value) > 0) {
-			max = next.value;
+	for (const element of iterable) {
+		if (!found) {
+			max = element;
+			found = true;
+		} else if (comparator(element, max as T) > 0) {
+			max = element;
 		}
 	}
 
@@ -40,9 +40,16 @@ if (import.meta.vitest) {
 
 	it("maxWith", () => {
 		const names = ["Alice", "Bob", "Charlie"];
-		const max = maxWith(names, (a, b) => b.length - a.length);
 
-		expect(max).toBe("Charlie");
+		expect(maxWith(names, (a, b) => a.length - b.length)).toBe("Charlie");
 		expect(maxWith([], () => 0)).toBeUndefined();
+	});
+
+	it("maxWith follows the sort comparator convention", () => {
+		expect(maxWith([1, 3, 2], (a, b) => a - b)).toBe(3);
+	});
+
+	it("maxWith returns the first of equal elements", () => {
+		expect(maxWith(["a", "bb", "cc"], (a, b) => a.length - b.length)).toBe("bb");
 	});
 }
