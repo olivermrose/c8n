@@ -5,7 +5,7 @@ import { sum } from "./";
  *
  * @example
  * ```ts
- * import { average } from "c8n";
+ * import { average } from "c8n/bigint";
  *
  * const numbers = [1n, 2n, 3n, 4n, 5n];
  * const avg = average(numbers);

@@ -9,7 +9,7 @@ import type { product } from "./";
  *
  * @example
  * ```ts
- * import { productOf } from "c8n";
+ * import { productOf } from "c8n/bigint";
  *
  * console.log(productOf([1n, 2n, 3n], (x) => x * 2n));
  * // => 48n;

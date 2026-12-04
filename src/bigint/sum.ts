@@ -7,7 +7,7 @@ import { sumOf } from "./";
  *
  * @example
  * ```ts
- * import { sum } from "c8n";
+ * import { sum } from "c8n/bigint";
  *
  * console.log(sum([1n, 2n, 3n]));
  * // => 6n
