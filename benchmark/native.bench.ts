@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { bench, describe } from "vite-plus/test";
+import { test, describe } from "vite-plus/test";
 import { every, filter, find, forEach, map, reduce, some } from "../src";
 
 const accounts = faker.helpers.multiple(
@@ -26,79 +26,107 @@ const accounts = faker.helpers.multiple(
 const numbers = faker.helpers.multiple(() => faker.number.int(), { count: 200 });
 
 describe("every", () => {
-	bench("function", () => {
-		every(numbers, (n) => n > 0);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			every(numbers, (n) => n > 0);
+		}).run();
 	});
 
-	bench("native", () => {
-		numbers.values().every((n) => n > 0);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			numbers.values().every((n) => n > 0);
+		}).run();
 	});
 });
 
 describe("filter", () => {
-	bench("function", () => {
-		filter(accounts, (account) => account.age > 30);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			filter(accounts, (account) => account.age > 30);
+		}).run();
 	});
 
-	bench("native", () => {
-		accounts.values().filter((account) => account.age > 30);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			accounts.values().filter((account) => account.age > 30);
+		}).run();
 	});
 });
 
 describe("find", () => {
-	bench("function", () => {
-		find(accounts, (account) => account.age > 30);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			find(accounts, (account) => account.age > 30);
+		}).run();
 	});
 
-	bench("native", () => {
-		accounts.values().find((account) => account.age > 30);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			accounts.values().find((account) => account.age > 30);
+		}).run();
 	});
 });
 
 describe("forEach", () => {
-	bench("function", () => {
-		const people = [];
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			const people = [];
 
-		forEach(accounts, (account) => {
-			people.push(`${account.name} (${account.email}); ${account.age} y/o`);
-		});
+			forEach(accounts, (account) => {
+				people.push(`${account.name} (${account.email}); ${account.age} y/o`);
+			});
+		}).run();
 	});
 
-	bench("native", () => {
-		const people = [];
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			const people = [];
 
-		accounts.values().forEach((account) => {
-			people.push(`${account.name} (${account.email}); ${account.age} y/o`);
-		});
+			accounts.values().forEach((account) => {
+				people.push(`${account.name} (${account.email}); ${account.age} y/o`);
+			});
+		}).run();
 	});
 });
 
 describe("map", () => {
-	bench("function", () => {
-		map(accounts, (account) => account.name);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			map(accounts, (account) => account.name);
+		}).run();
 	});
 
-	bench("native", () => {
-		accounts.values().map((account) => account.name);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			accounts.values().map((account) => account.name);
+		}).run();
 	});
 });
 
 describe("reduce", () => {
-	bench("function", () => {
-		reduce(numbers, (a, b) => a + b, 0);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			reduce(numbers, (a, b) => a + b, 0);
+		}).run();
 	});
 
-	bench("native", () => {
-		numbers.values().reduce((a, b) => a + b, 0);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			numbers.values().reduce((a, b) => a + b, 0);
+		}).run();
 	});
 });
 
 describe("some", () => {
-	bench("function", () => {
-		some(numbers, (n) => n > 100);
+	test("function", async ({ bench }) => {
+		await bench("function", () => {
+			some(numbers, (n) => n > 100);
+		}).run();
 	});
 
-	bench("native", () => {
-		numbers.values().some((n) => n > 100);
+	test("native", async ({ bench }) => {
+		await bench("native", () => {
+			numbers.values().some((n) => n > 100);
+		}).run();
 	});
 });

@@ -31,10 +31,12 @@
 	"devDependencies": {
 		"@faker-js/faker": "^10.5.0",
 		"@types/node": "^26.0.1",
-		"@vitest/coverage-v8": "^4.1.9",
-		"@vitest/ui": "^4.1.9",
+		"@vitest/coverage-v8": "catalog:",
+		"@vitest/ui": "catalog:",
 		"typescript": "^6.0.3",
-		"vite-plus": "catalog:"
+		"vite": "catalog:",
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
 	},
 	"packageManager": "pnpm@11.9.0"
 }
