@@ -48,10 +48,10 @@ export class FilterIterator<T> extends Adapter<T, T> {
  * // => [2, 4]
  * ```
  */
-export function filter<T>(
+export function filter<T, U extends T>(
 	iterable: Iterable<T>,
-	predicate: (element: T) => boolean,
-): FilterIterator<T>;
+	predicate: (element: T) => element is U,
+): FilterIterator<U>;
 
 /**
  * Produces an iterator that yields the elements that satisfy the
@@ -70,10 +70,10 @@ export function filter<T>(
  * // => [2, 4]
  * ```
  */
-export function filter<T, U extends T>(
+export function filter<T>(
 	iterable: Iterable<T>,
-	predicate: (element: T) => element is U,
-): FilterIterator<U>;
+	predicate: (element: T) => boolean,
+): FilterIterator<T>;
 export function filter<T>(
 	iterable: Iterable<T>,
 	predicate: (element: T) => boolean,
@@ -82,7 +82,7 @@ export function filter<T>(
 }
 
 if (import.meta.vitest) {
-	const { it, expect } = import.meta.vitest;
+	const { it, expect, expectTypeOf } = import.meta.vitest;
 
 	it("filter", () => {
 		const numbers = [1, 2, 3, 4, 5];
@@ -113,5 +113,12 @@ if (import.meta.vitest) {
 		expect(() => iter.next()).toThrow("boom");
 		expect(closed).toBe(true);
 		expect(iter.next().done).toBe(true);
+	});
+
+	it("filter narrows with a type guard", () => {
+		const iter = filter([1, "a", 2, "b"], (x): x is string => typeof x === "string");
+
+		expectTypeOf(iter).toEqualTypeOf<FilterIterator<string>>();
+		expect(iter.toArray()).toEqual(["a", "b"]);
 	});
 }
