@@ -86,6 +86,7 @@ export * from "./tap";
 export * from "./toSet";
 export * from "./transpose";
 export * from "./treeReduce";
+export * from "./union";
 export * from "./unique";
 export * from "./uniqueBy";
 export * from "./windows";
