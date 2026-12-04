@@ -16,19 +16,10 @@ import type { sum } from "./";
  * ```
  */
 export function sumOf<T>(iterable: Iterable<T>, selector: (element: T) => bigint): bigint {
-	let result: number | bigint;
+	let result = 0n;
 
-	const iterator = iterable[Symbol.iterator]();
-	let next = iterator.next();
-
-	if (next.done) return 0n;
-
-	result = selector(next.value);
-	next = iterator.next();
-
-	while (!next.done) {
-		result += selector(next.value);
-		next = iterator.next();
+	for (const element of iterable) {
+		result += selector(element);
 	}
 
 	return result;
