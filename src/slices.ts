@@ -32,7 +32,7 @@ import type { chunks, windows } from "./";
  * ```
  */
 export function* slices<T>(iterable: Iterable<T>, size: number): IteratorObject<T[], undefined> {
-	if (size <= 0) {
+	if (Number.isNaN(size) || size <= 0) {
 		throw new RangeError("'size' must be greater than 0");
 	}
 
@@ -47,7 +47,9 @@ export function* slices<T>(iterable: Iterable<T>, size: number): IteratorObject<
 		}
 	}
 
-	yield slice;
+	if (slice.length > 0) {
+		yield slice;
+	}
 }
 
 if (import.meta.vitest) {
@@ -66,5 +68,17 @@ if (import.meta.vitest) {
 	it("slices throws with invalid size", () => {
 		expect(() => slices([], 0).toArray()).toThrow("'size'");
 		expect(() => slices([], -1).toArray()).toThrow("'size'");
+	});
+
+	it("slices does not yield an empty slice", () => {
+		expect(slices([1, 2, 3, 4], 2).toArray()).toEqual([
+			[1, 2],
+			[3, 4],
+		]);
+		expect(slices([], 2).toArray()).toEqual([]);
+	});
+
+	it("slices throws with NaN size", () => {
+		expect(() => slices([], Number.NaN).toArray()).toThrow("'size'");
 	});
 }
